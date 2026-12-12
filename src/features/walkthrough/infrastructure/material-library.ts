@@ -305,23 +305,29 @@ const SUN_SOFT_KNEE = 3.5;
 
 interface PmremInternals {
   _setSize(cubeSize: number): void;
-  _allocateTargets(): THREE.WebGLRenderTarget;
-  readonly _ggxMaterial: THREE.ShaderMaterial;
-  readonly _blurMaterial: THREE.ShaderMaterial;
+  _allocateTarget(): THREE.WebGLCubeRenderTarget;
+  _getSourceTarget(): THREE.WebGLCubeRenderTarget;
+  _applyPMREM(target: { readonly texture: { readonly mipmaps: readonly unknown[] } }): void;
   readonly _equirectMaterial: THREE.ShaderMaterial | null;
+  readonly _ggxMaterial: THREE.ShaderMaterial | null;
+  readonly _integrationMaterial: THREE.ShaderMaterial | null;
 }
 
-async function compiledPmremTargets(generator: THREE.PMREMGenerator, renderer: THREE.WebGLRenderer, width: number, count: number): Promise<THREE.WebGLRenderTarget[]> {
+const PMREM_WITHOUT_LEVELS = { texture: { mipmaps: [] } } as const;
+
+async function compiledPmremTargets(generator: THREE.PMREMGenerator, renderer: THREE.WebGLRenderer, width: number, count: number): Promise<THREE.WebGLCubeRenderTarget[]> {
   const internals = generator as unknown as PmremInternals;
   internals._setSize(width / 4);
-  const targets = Array.from({ length: count }, () => internals._allocateTargets());
+  const targets = Array.from({ length: count }, () => internals._allocateTarget());
+  internals._getSourceTarget();
+  internals._applyPMREM(PMREM_WITHOUT_LEVELS);
   const restore = renderer.getRenderTarget();
   renderer.setRenderTarget(targets[0]!);
   generator.compileEquirectangularShader();
   const holder = new THREE.Scene();
   const placed = new THREE.BufferGeometry();
   placed.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
-  for (const material of [internals._equirectMaterial!, internals._ggxMaterial, internals._blurMaterial]) holder.add(new THREE.Mesh(placed, material));
+  for (const material of [internals._equirectMaterial!, internals._ggxMaterial!, internals._integrationMaterial!]) holder.add(new THREE.Mesh(placed, material));
   const compiled = renderer.compileAsync(holder, new THREE.OrthographicCamera());
   renderer.setRenderTarget(restore);
   await compiled;
