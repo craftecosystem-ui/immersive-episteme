@@ -153,6 +153,7 @@ export function GraphWorkspace({
             nodesFocusable={false}
             edgesFocusable={false}
             fitView
+            forceColorMode="light"
             minZoom={0.1}
             attributionPosition="bottom-right"
           >

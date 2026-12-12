@@ -4,7 +4,7 @@
     "name": "Immersive Episteme",
     "titleWrap": 18,
     "tagline": "Learn one Indian hand-block-printing tradition from a visual course or by walking its working yards in 3D, from one cited stage template, and measure what each way teaches.",
-    "chips": ["Next.js 16", "Three.js r186", "Postgres + pgvector", "Better Auth", "Vercel bom1"],
+    "chips": ["Next.js 16", "Three.js r187", "Postgres + pgvector", "Better Auth", "Vercel bom1"],
     "motifCaption": "read · walk · recall",
     "label": "Immersive Episteme: learn a hand-block-printing tradition from a visual course or a 3D walk through its yards, and measure what each way teaches"
   },
