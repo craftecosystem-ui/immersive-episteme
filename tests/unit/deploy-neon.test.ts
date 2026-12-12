@@ -12,6 +12,7 @@ import { topologyChecks } from "../../scripts/deploy/lib/topology";
 
 const POOLED = "postgresql://episteme_app:pw@ep-cool-name-a1b2c3d4-pooler.ap-southeast-1.aws.neon.tech/episteme?sslmode=verify-full";
 const DIRECT = "postgresql://episteme_app:pw@ep-cool-name-a1b2c3d4.ap-southeast-1.aws.neon.tech/episteme?sslmode=verify-full";
+const RDS_MUMBAI = "postgresql://episteme_app:pw@episteme.c1a2b3c4d5e6.ap-south-1.rds.amazonaws.com/episteme?sslmode=verify-full";
 const prod = {
   NODE_ENV: "production",
   DATABASE_URL: POOLED,
@@ -93,10 +94,14 @@ describe("Cloudflare R2: S3-compatible media store", () => {
 });
 
 describe("vercel.json", () => {
-  it("has one function region, sin1 for the lead's Neon choice", () => {
+  it("has one function region, bom1, next to the Mumbai database the site deploys on", () => {
     const vj = JSON.parse(readFileSync("vercel.json", "utf8")) as { regions: string[] };
-    expect(vj.regions).toEqual(["sin1"]);
-    expect(topologyChecks({ DATABASE_URL: POOLED, DATABASE_URL_UNPOOLED: DIRECT }, vj.regions).functionRegion).toBe(vj.regions[0]);
+    expect(vj.regions).toEqual(["bom1"]);
+    expect(topologyChecks({ DATABASE_URL: RDS_MUMBAI }, vj.regions).functionRegion).toBe(vj.regions[0]);
+  });
+
+  it("would ask for sin1 for a Neon database in Singapore", () => {
+    expect(topologyChecks({ DATABASE_URL: POOLED, DATABASE_URL_UNPOOLED: DIRECT }, ["sin1"]).functionRegion).toBe("sin1");
   });
 });
 
