@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Data-PostgreSQL_+_pgvector-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Data: PostgreSQL and pgvector">
   <img src="https://img.shields.io/badge/Auth-Better_Auth_1.7-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Auth: Better Auth 1.7">
   <img src="https://img.shields.io/badge/Host-Vercel_bom1-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Host: Vercel, Mumbai">
-  <a href="https://github.com/cxacraftecosystem-ui/immersive-episteme/actions/workflows/ci.yml"><img src="https://github.com/cxacraftecosystem-ui/immersive-episteme/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI workflow status"></a>
+  <a href="https://github.com/craftecosystem-ui/immersive-episteme/actions/workflows/ci.yml"><img src="https://github.com/craftecosystem-ui/immersive-episteme/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI workflow status"></a>
 </p>
 
 **Immersive Episteme** is a research platform from IIT Kharagpur that compares two ways of learning how an Indian
