@@ -154,6 +154,7 @@ test("a participant builds and submits a concept map; a researcher adjudicates, 
   const practice = page.getByRole("region", { name: "Try the map first" });
   await expect(practice).toBeVisible();
   await expect(practice.locator(".react-flow__node")).toHaveCount(3);
+  await practice.locator(".react-flow").scrollIntoViewIfNeeded();
   const rain = (await practice.locator(".react-flow__node", { hasText: "Rain" }).boundingBox())!;
   await page.mouse.move(rain.x + rain.width / 2, rain.y + rain.height / 2);
   await page.mouse.down();
@@ -171,6 +172,7 @@ test("a participant builds and submits a concept map; a researcher adjudicates, 
 
   const handle = page.locator(".react-flow__node", { hasText: s2 }).locator(".react-flow__handle.source");
   const target = page.locator(".react-flow__node", { hasText: s3 }).locator(".react-flow__handle.target");
+  await page.locator(".react-flow").scrollIntoViewIfNeeded();
   const from = (await handle.boundingBox())!;
   const to = (await target.boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
