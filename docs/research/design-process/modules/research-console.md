@@ -204,7 +204,7 @@ stored parity report in the development database (`parity_reports`, generator `p
 
 ### R9. Statistical analysis is exploratory and reproducible
 
-- `analysis/episteme_stats` (numpy 2.5.4, scipy 1.18.1, pinned in `analysis/requirements.txt`):
+- `analysis/episteme_stats` (numpy 2.5.5, scipy 1.18.1, pinned in `analysis/requirements.txt`):
   descriptives per condition; Welch's t with the CI of the mean difference, Hedges' g with an
   approximate and an exact (noncentral t) CI, Mann-Whitney U with rank-biserial correlation, and a
   seeded percentile bootstrap; baseline (pre-test) adjustment by ANCOVA with a

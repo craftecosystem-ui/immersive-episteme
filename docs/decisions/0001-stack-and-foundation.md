@@ -24,18 +24,18 @@ on 2026-10-14.
 
 | Area | Choice (version) | Why |
 |---|---|---|
-| Framework | Next.js 16.4.5, React 19.3.0 | Latest stable. RSC, route handlers and server actions keep both conditions in one deployable. |
+| Framework | Next.js 16.5.1, React 19.3.1 | Latest stable. RSC, route handlers and server actions keep both conditions in one deployable. |
 | Rendering model | `cacheComponents: true`, `partialPrefetching: true` | create-next-app 16.4 defaults; the docs say the next major makes both mandatory. Request-time reads (session, cookies) must sit behind `<Suspense>`. |
-| Language | TypeScript 5.9.3 (`strict`, `noUncheckedIndexedAccess`) | TS 7.0 (native port) is `latest` on npm, but create-next-app 16.4 still scaffolds `^5`. Stay on 5.9 until Next documents TS 7 support. |
-| Styling | Tailwind CSS 4.3.3 via `@tailwindcss/postcss`, tw-animate-css 1.4.0 | PostCSS is the path documented in `next/dist/docs` and works for Turbopack and Vitest alike. |
-| Components | shadcn 4.21.4 (`radix-nova` style), radix-ui 1.8.1, lucide-react 1.57.0 | Owned source on accessible Radix primitives. The registry imports `cn` from the `cn` package; imports are rewritten to `@/lib/utils` (clsx 2.1.1 + tailwind-merge 3.7.0) and `cn` is not a dependency. `form` is the classic react-hook-form wrapper (new-york-v4 registry; nova has none) plus the newer `field`. |
+| Language | TypeScript 7.0.2 (`strict`, `noUncheckedIndexedAccess`, `types: ["node"]`), installed as `@typescript/native`; TypeScript 6.0.2 installed as `typescript` | TS 7 has no JavaScript compiler API yet. Next 16.5 documents this pair: `tsc` is TS 7, and `typescript-eslint` and `next build` (which runs the `tsc6` CLI of the `typescript` package) use TS 6. |
+| Styling | Tailwind CSS 4.3.5 via `@tailwindcss/postcss`, tw-animate-css 1.4.0 | PostCSS is the path documented in `next/dist/docs` and works for Turbopack and Vitest alike. |
+| Components | shadcn 4.24.1 (`radix-nova` style), radix-ui 1.8.4, lucide-react 1.91.0 | Owned source on accessible Radix primitives. The registry imports `cn` from the `cn` package; imports are rewritten to `@/lib/utils` (clsx 2.1.1 + tailwind-merge 3.7.3) and `cn` is not a dependency. `form` is the classic react-hook-form wrapper (new-york-v4 registry; nova has none) plus the newer `field`. |
 | Validation | Zod 4.6.7 | One schema language for env, API input, content import and assessments. |
-| Client state | TanStack Query 5.104.2, Zustand 5.0.15 | Server cache and local UI/3D state kept separate. |
+| Client state | TanStack Query 5.108.7, Zustand 5.0.15 | Server cache and local UI/3D state kept separate. |
 | Database | PostgreSQL 18.6 + pgvector 0.8.7 (`pgvector/pgvector:pg18`); extensions `pg_trgm`, `vector`, `pgcrypto` | One relational store holds the typed knowledge graph (adjacency tables), embeddings, trigram search and append-only telemetry. |
 | ORM | drizzle-orm 0.45.4, drizzle-kit 0.31.11, pg 8.23.1 | SQL-first and typed; generated SQL migrations are reviewed in git and applied by a programmatic migrator. The 1.0 line is still RC. |
-| Auth | better-auth 1.7.7 | Self-hosted, Drizzle adapter, sessions in our Postgres. RBAC is layered in `src/lib/permissions`. |
-| Tests | Vitest 5.0.4 (Vite 8.3.4, @vitejs/plugin-react 6.1.2, jsdom 30.1.2), Testing Library, Playwright 1.64.0 | Two Vitest projects: `dom` (jsdom) and `node` (logic, server, DB integration against `episteme_test`). |
-| Lint | ESLint 9.39.5 + eslint-config-next 16.4.5 | ESLint 10 exists, but create-next-app 16.4 pins `^9`. |
+| Auth | better-auth 1.7.30 | Self-hosted, Drizzle adapter, sessions in our Postgres. RBAC is layered in `src/lib/permissions`. |
+| Tests | Vitest 5.1.2 (Vite 8.4.2, @vitejs/plugin-react 6.3.1, jsdom 31.2.0), Testing Library, Playwright 1.66.0 | Two Vitest projects: `dom` (jsdom) and `node` (logic, server, DB integration against `episteme_test`). |
+| Lint | ESLint 10.17.0 + eslint-config-next 16.5.1 | ESLint 10 since DR-068; the bundled plugins that still declare `^9` get it through `overrides`. |
 | Runtime | Node 24 (`.nvmrc`), npm 11 | Current LTS. |
 | CI | GitHub Actions, actions pinned by commit SHA | Typecheck, lint, test (pgvector service container), build, then a Playwright smoke job. |
 
@@ -111,3 +111,7 @@ deferred until auth and the 3D runtime exist.
   patched in 16.4.1, and the seven moderate advisories of the November 2026 Next.js security
   release, patched in 16.4.5. From 16.4.5 route handler responses no longer carry
   `Content-Length`; the figure and media file routes stopped setting it (DR-097).
+- 2026-12-13: every dependency moved to its latest release, pinned exactly (DR-139). The majors are
+  TypeScript 7 (with TypeScript 6 kept as `typescript` for the tools that load its compiler API),
+  `@xyflow/react` 13, jsdom 31, `@testing-library/jest-dom` 8 and `@types/node` 26 (the runtime stays
+  Node 24); three moved from r186 to r187.

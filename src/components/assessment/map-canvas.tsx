@@ -13,7 +13,7 @@ import {
   type Connection,
   type Edge,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type NodeProps,
 } from "@xyflow/react";
 import { useMemo, useRef, useState, type CSSProperties } from "react";
@@ -120,10 +120,10 @@ export function MapCanvas({
     [state.edges, state.nodes, rules],
   );
 
-  function onNodesChange(changes: NodeChange<Node<ConceptNodeData>>[]) {
+  function onNodesChange(changes: NodeChangeset<Node<ConceptNodeData>>) {
     if (readOnly) return;
-    for (const c of changes) {
-      if (c.type !== "position" || !c.position) continue;
+    for (const c of changes.getByType("position")) {
+      if (!c.position) continue;
       if (c.dragging) {
         pointerDrag.current = true;
         setDragging((d) => ({ ...d, [c.id]: c.position! }));
@@ -168,6 +168,7 @@ export function MapCanvas({
         edgesFocusable
         fitView
         fitViewOptions={FIT_VIEW}
+        forceColorMode="light"
         minZoom={0.3}
         maxZoom={2}
         attributionPosition="bottom-left"
