@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect as baseExpect, newContext, type Browser, type Page } from "./fixtures";
+import { hardwareGpu } from "./gpu-mode";
 
 const expect = baseExpect.configure({ timeout: 90_000 });
 export const SHOTS = process.env.JOURNEY_SHOTS ?? null;
@@ -117,6 +118,7 @@ export async function answerAssessment(page: Page, journey: Journey | Omit<Journ
 }
 
 export async function linkConceptMap(page: Page, journey: Journey): Promise<void> {
+  const mapStep = new URL(page.url()).pathname;
   const practice = page.getByRole("region", { name: "Try the map first" });
   await expect(page.getByRole("form", { name: "Add a relationship" }).first()).toBeVisible();
   if (await practice.isVisible()) {
@@ -139,8 +141,10 @@ export async function linkConceptMap(page: Page, journey: Journey): Promise<void
   await form.getByRole("button", { name: "Add relationship" }).click();
   await page.getByRole("button", { name: "Submit map" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Submit map" }).click();
-  await page.waitForLoadState("networkidle").catch(() => undefined);
-  await page.waitForTimeout(800);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect
+    .poll(() => [mapStep, "/study/session"].includes(new URL(page.url()).pathname), { message: "the submitted map hands over to the next step" })
+    .toBe(false);
 }
 
 export async function throughConsentToAllocation(page: Page, journey: Omit<Journey, "door">): Promise<"2d" | "immersive"> {
@@ -166,8 +170,10 @@ export async function throughConsentToAllocation(page: Page, journey: Omit<Journ
   return new URL(page.url()).pathname.startsWith("/learn/2d") ? "2d" : "immersive";
 }
 
-export async function throughPracticeToLearning(page: Page, door: Journey["door"]): Promise<void> {
+export async function throughPracticeToLearning(page: Page, allocated: Journey["door"]): Promise<Journey["door"]> {
   await expect(page).toHaveURL(/practice/);
+  const door = allocated === "immersive" && !hardwareGpu() ? "2d" : allocated;
+  if (door !== allocated) await expect(page, "a software renderer moves an immersive participant to the 2D practice").toHaveURL(/\/learn\/2d\/practice$/);
   if (door === "2d") {
     for (let i = 0; i < 3; i++) await page.locator(".step-next:visible").click();
   } else {
@@ -175,5 +181,6 @@ export async function throughPracticeToLearning(page: Page, door: Journey["door"
     await page.getByRole("button", { name: "Finish Practice" }).click();
   }
   await page.getByRole("button", { name: "Start the learning task" }).click();
-  await expect(page).toHaveURL(/\/learn\/(2d|immersive)$/);
+  await expect(page).toHaveURL(door === "2d" ? /\/learn\/2d$/ : /\/learn\/immersive$/);
+  return door;
 }

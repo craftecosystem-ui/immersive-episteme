@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect as baseExpect, newContext, test, type Browser, type Page } from "./fixtures";
 import { hardwareGpu } from "./gpu-mode";
 import { batteryDriftFromGenerated, closeDb, db, ensureDemoStudy, JOURNEY_STUDY, CAP_STUDY, missingBatteryImages, sessionByCode } from "./study-fixtures";
+import { NEW_STUDY_CONFIG } from "../../src/server/study/config";
 import { answerAssessment, enrol, linkConceptMap, shot, SHOTS, throughConsentToAllocation, throughPracticeToLearning, watch, type Journey } from "./study-steps";
 
 test.describe.configure({ mode: "serial", timeout: 2_400_000 });
@@ -14,6 +15,8 @@ const STOPS_PER_TRADITION = 10;
 const TRADITIONS = 1;
 const REQUIRED_STOPS = STOPS_PER_TRADITION * TRADITIONS;
 const STUDY_TRADITIONS = ["ajrakh", "machilipatnam-kalamkari", "sanganeri"];
+const PRE_TEST_STRATA = ["low", "high"];
+const ENROLMENTS_THAT_REACH_EITHER_DOOR = STUDY_TRADITIONS.length * PRE_TEST_STRATA.length * NEW_STUDY_CONFIG.allocation.blockSize + 1;
 
 async function assertOtherDoorShut(page: Page, door: Journey["door"]): Promise<void> {
   const other = door === "2d" ? "/learn/immersive" : "/learn/2d";
@@ -226,7 +229,7 @@ for (const door of ["2d", "immersive"] as const) {
   test(`whole journey through ${door === "2d" ? "Door 1" : "Door 2"}`, async ({ browser }) => {
     test.skip(door === "immersive" && !hardwareGpu(), "Door 2 draws the walk only on a hardware GPU; this runner renders WebGL in software");
     let result: Awaited<ReturnType<typeof runJourney>> = null;
-    for (let attempt = 0; attempt < 6 && !result; attempt++) result = await runJourney(browser, door);
+    for (let attempt = 0; attempt < ENROLMENTS_THAT_REACH_EITHER_DOOR && !result; attempt++) result = await runJourney(browser, door);
     expect(result, "no participant was allocated this door").not.toBeNull();
     const { sessionId, journey } = result!;
     await provePersisted(sessionId, door);
@@ -237,8 +240,7 @@ for (const door of ["2d", "immersive"] as const) {
 
 test("the server ends learning at the cap whatever the page does", async ({ browser }) => {
   const { page, code, journey } = await enrol(browser, CAP_STUDY);
-  const door = await throughConsentToAllocation(page, { ...journey, label: "cap" });
-  await throughPracticeToLearning(page, door);
+  await throughPracticeToLearning(page, await throughConsentToAllocation(page, { ...journey, label: "cap" }));
   const { sessionId } = await sessionByCode(code, CAP_STUDY);
   const clock = await db().query<{ learning_budget_seconds: number; learning_ends_at: Date }>("SELECT learning_budget_seconds, learning_ends_at FROM study_sessions WHERE id = $1", [sessionId]);
   expect(clock.rows[0]!.learning_budget_seconds).toBe(120);

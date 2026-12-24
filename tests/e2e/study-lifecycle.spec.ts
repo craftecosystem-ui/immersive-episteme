@@ -21,10 +21,10 @@ interface Learner {
 
 async function intoLearning(browser: Browser, label: string): Promise<Learner> {
   const { page, code, journey: partial } = await enrol(browser, JOURNEY_STUDY);
-  const door = await throughConsentToAllocation(page, { ...partial, label });
+  const allocated = await throughConsentToAllocation(page, { ...partial, label });
+  watch(page, { ...partial, label, door: allocated });
+  const door = await throughPracticeToLearning(page, allocated);
   const journey: Journey = { ...partial, label, door };
-  watch(page, journey);
-  await throughPracticeToLearning(page, door);
   const { sessionId } = await sessionByCode(code, JOURNEY_STUDY);
   return { page, code, sessionId, door, journey };
 }

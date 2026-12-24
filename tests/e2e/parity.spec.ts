@@ -32,9 +32,16 @@ test("Door 1 shows the template's own words, in template order, for every stage 
     }
     await expect(page.locator("#course-stage-name:visible")).toHaveText("Finished Textiles");
     await expect.poll(() => page.locator("[data-course-root]:visible img").count()).toBeGreaterThanOrEqual(template.products.length);
-    const replaced: string[] = [];
-    for (const product of template.products) if ((await page.locator(`img[src="${product.file}"]`).count()) === 0) replaced.push(product.record);
-    expect(replaced.filter((record) => !photoRecords.has(`${template.tradition} ${record.replace(/\/+$/, "")}`)), "products missing without a study photograph of the same record").toEqual([]);
+    await expect
+      .poll(
+        async () => {
+          const replaced: string[] = [];
+          for (const product of template.products) if ((await page.locator(`img[src="${product.file}"]`).count()) === 0) replaced.push(product.record);
+          return replaced.filter((record) => !photoRecords.has(`${template.tradition} ${record.replace(/\/+$/, "")}`));
+        },
+        { message: "products missing without a study photograph of the same record" },
+      )
+      .toEqual([]);
     expect(await textOf(page, ".panel-kicker:visible")).toBe(template.traditionName);
     if (template !== templates.at(-1)) {
       await expect(page.locator(".step-next:visible")).toBeEnabled();
