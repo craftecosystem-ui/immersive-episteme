@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Web-Next.js_16-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Web: Next.js 16">
-  <img src="https://img.shields.io/badge/3D-Three.js_r187-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="3D: Three.js r187">
+  <img src="https://img.shields.io/badge/3D-Three.js_r188-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="3D: Three.js r188">
   <img src="https://img.shields.io/badge/Data-PostgreSQL_+_pgvector-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Data: PostgreSQL and pgvector">
   <img src="https://img.shields.io/badge/Auth-Better_Auth_1.7-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Auth: Better Auth 1.7">
   <img src="https://img.shields.io/badge/Host-Vercel_bom1-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Host: Vercel, Mumbai">
@@ -180,19 +180,19 @@ runs its own permission check, because Next 16 streams a page's payload even whe
 | Layer | Stack |
 |---|---|
 | App | Next.js 16.5 (App Router, `cacheComponents`, `src/proxy.ts`), React 19.3, TanStack Query 5, Zod 4, Tailwind 4 with shadcn and Radix |
-| Door 2 | Three.js r187 (`three` 0.187.0) |
+| Door 2 | Three.js r188 (`three` 0.188.0) |
 | Data | PostgreSQL 18 with pgvector, pg_trgm and pgcrypto locally (17 is accepted too), Drizzle ORM 0.45 and drizzle-kit, `pg` |
 | Auth | Better Auth 1.7: email and password, optional Google, database-backed rate limits |
 | Consoles | Tiptap 3 for text, React Flow (`@xyflow/react`) for concept maps and the CMS graph, ECharts 6 for the dashboard |
 | Media | the AWS SDK v3 S3 client against any S3-compatible bucket, or a local folder |
-| Tooling | Node.js 24, TypeScript 7.0 (`tsc`; TypeScript 6.0 is installed as `typescript` for ESLint and `next build`), ESLint 10, Vitest 5, Playwright 1.66; Python for `analysis/episteme_stats` |
+| Tooling | Node.js 26, TypeScript 7.1 (`tsc`; TypeScript 6.0 is installed as `typescript` for ESLint and `next build`), ESLint 10, Vitest 5, Playwright 1.66; Python for `analysis/episteme_stats` |
 
 Every version is pinned exactly in `package.json`; the reasons are in
 [ADR 0001](docs/decisions/0001-stack-and-foundation.md).
 
 ## <img src="docs/readme-kit/assets/icons/rocket.svg" width="32" align="top" alt="">&nbsp; Quick start
 
-You need Node.js 24 (`.nvmrc`), npm 11 and Docker Desktop. PostgreSQL 18 with pgvector runs in Docker on
+You need Node.js 26 (`.nvmrc`), npm 11 and Docker Desktop. PostgreSQL 18 with pgvector runs in Docker on
 `localhost:5433`.
 
 1. Install the dependencies and make your environment file, then set `BETTER_AUTH_SECRET` with the generator

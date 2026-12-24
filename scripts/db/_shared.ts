@@ -47,7 +47,7 @@ export function makePool(url: string): Pool {
 
 export const EXPECTED_DB = {
   serverMajors: [18, 17] as readonly number[],
-  extensions: { vector: ["0.8.7", "0.8.6", "0.8.2"], pg_trgm: ["1.6"], pgcrypto: ["1.4", "1.3"] } as Record<string, readonly string[]>,
+  extensions: { vector: ["1.0.0", "0.8.7", "0.8.6", "0.8.2"], pg_trgm: ["1.6"], pgcrypto: ["1.4", "1.3"] } as Record<string, readonly string[]>,
 } as const;
 
 export function assertDbVersions(serverVersionNum: number, extensions: Record<string, string>): void {

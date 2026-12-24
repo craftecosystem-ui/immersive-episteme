@@ -7,7 +7,7 @@ param(
   [switch]$Force,
   [switch]$BuildVersionFromGit,
   [string[]]$Only,
-  [string]$VercelCommand = 'npx --yes vercel@60.1.3'
+  [string]$VercelCommand = 'npx --yes vercel@69.10.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,7 +78,7 @@ if ($DryRun) {
 if (-not $Yes) { throw 'Refusing to change Vercel configuration without -Yes (confirm with the project lead first). Use -DryRun to preview.' }
 if ($blocked.Count -gt 0) { throw "Fix the env file first: $($blocked -join '; ')" }
 $projectFile = Join-Path $repo '.vercel\project.json'
-if (-not (Test-Path $projectFile)) { throw 'Project not linked: run `npx vercel@60.1.3 link` in the repo first (RUNBOOK step 6).' }
+if (-not (Test-Path $projectFile)) { throw 'Project not linked: run `npx vercel@69.10.0 link` in the repo first (RUNBOOK step 6).' }
 $proj = Get-Content -Raw $projectFile | ConvertFrom-Json
 Write-Host "Linked project: $($proj.projectName) (projectId $($proj.projectId), orgId $($proj.orgId)) -> $Environment"
 
@@ -101,7 +101,7 @@ function Invoke-Vercel([string]$arguments, [string]$stdin) {
 }
 
 $who = Invoke-Vercel 'whoami' $null
-if ($who.Code -ne 0) { throw 'Vercel CLI is not logged in: the user runs `! npx vercel@60.1.3 login` (interactive).' }
+if ($who.Code -ne 0) { throw 'Vercel CLI is not logged in: the user runs `! npx vercel@69.10.0 login` (interactive).' }
 Write-Host "Vercel account: $(($who.Out -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 1).Trim())"
 
 $full = Invoke-EnvJson $true

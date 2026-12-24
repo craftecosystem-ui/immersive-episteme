@@ -308,7 +308,7 @@ interface PmremInternals {
   _allocateTarget(): THREE.WebGLCubeRenderTarget;
   _getSourceTarget(): THREE.WebGLCubeRenderTarget;
   _applyPMREM(target: { readonly texture: { readonly mipmaps: readonly unknown[] } }): void;
-  readonly _equirectMaterial: THREE.ShaderMaterial | null;
+  readonly _cubeMapGenerator: { readonly _equirectMaterial: THREE.ShaderMaterial | null };
   readonly _ggxMaterial: THREE.ShaderMaterial | null;
   readonly _integrationMaterial: THREE.ShaderMaterial | null;
 }
@@ -327,7 +327,7 @@ async function compiledPmremTargets(generator: THREE.PMREMGenerator, renderer: T
   const holder = new THREE.Scene();
   const placed = new THREE.BufferGeometry();
   placed.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
-  for (const material of [internals._equirectMaterial!, internals._ggxMaterial!, internals._integrationMaterial!]) holder.add(new THREE.Mesh(placed, material));
+  for (const material of [internals._cubeMapGenerator._equirectMaterial!, internals._ggxMaterial!, internals._integrationMaterial!]) holder.add(new THREE.Mesh(placed, material));
   const compiled = renderer.compileAsync(holder, new THREE.OrthographicCamera());
   renderer.setRenderTarget(restore);
   await compiled;

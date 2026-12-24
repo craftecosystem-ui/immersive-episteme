@@ -1,4 +1,4 @@
-# Statistical analysis of research exports (analysis/episteme_stats). Python 3.14.
+# Statistical analysis of research exports (analysis/episteme_stats). Python 3.15.
 # Pinned exactly; install into a virtual environment:
 #   python -m venv .venv && .venv/Scripts/python -m pip install -r analysis/requirements.txt
 numpy==2.5.5

@@ -22,7 +22,7 @@ the code lives. The short version is the Quick start in the [README](../README.m
 
 ## Prerequisites
 
-- Node.js 24 (`.nvmrc`; `package.json` `engines.node` is `24.x`) and npm 11.
+- Node.js 26 (`.nvmrc`; `package.json` `engines.node` is `26.x`) and npm 11.
 - Docker Desktop. `docker-compose.yml` runs PostgreSQL 18 with pgvector (`pgvector/pgvector:pg18`, pinned by digest)
   on `localhost:5433`, and its init script creates `episteme` and `episteme_test`.
 

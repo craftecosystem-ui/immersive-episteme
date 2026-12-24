@@ -13,7 +13,7 @@ This runbook takes Immersive Episteme from "code on `main`" (the deploy kit, the
 - Nothing is created, pushed or deployed until the project lead (Saurav) says so. Accounts are created by the account owner, not by a script.
 - Never paste a secret into chat, a ticket, a commit or a document. Secrets live in one file outside the repository (step 3.1) and in Vercel as Secret variables.
 - Signing in to a CLI is interactive: type it yourself (in Claude Code, prefix it with `!`).
-- All commands run from the repository root, on the commit being deployed, with Node 24 on the PATH (`package.json` `engines.node` is `"24.x"`).
+- All commands run from the repository root, on the commit being deployed, with Node 26 on the PATH (`package.json` `engines.node` is `"26.x"`).
 
 The order of a first deployment, by section (the production data of section 5 goes in before the first deploy, step 4.4):
 
@@ -154,7 +154,7 @@ The account is on a Paid plan (checked: `accountPlanType: PAID`). AWS Free plan 
 ### 2.0 Both Options: Vercel Account and CLI
 
 1. The account owner signs up at https://vercel.com (Hobby, or Pro if the lead chose it).
-2. On the deploying machine: `npx vercel@60.1.3 login` (interactive; the kit pins this CLI version everywhere).
+2. On the deploying machine: `npx vercel@69.10.0 login` (interactive; the kit pins this CLI version everywhere).
 3. **Do not** add Neon or any other Marketplace integration in Vercel. The Neon integration writes its own `DATABASE_URL` (the owner role) and creates a Neon branch per preview deployment: "Preview branching creates an isolated Neon branch (copy-on-write) for every Vercel Preview Deployment" (Neon's Vercel integration guide, reached from https://vercel.com/marketplace/neon; the notes do not record the exact page URL), and branches count toward the Free limit of 10 (inference). This kit sets the variables itself for the `episteme_app` role.
 
 ### 2.A Option A: AWS RDS + S3
@@ -239,7 +239,7 @@ Vercel's own `AWS_*` values are not usable: "These values do not grant any AWS p
 1. Sign up at **https://neon.com** directly (not through Vercel).
 2. Create project:
    - **Region: AWS Asia Pacific (Singapore), `aws-ap-southeast-1`.** It cannot be changed later (section 0).
-   - **PostgreSQL 18.** (Neon PG18 ships pgvector 0.8.6; the code accepts 0.8.6 and 0.8.7.)
+   - **PostgreSQL 18.** (Neon PG18 ships pgvector 0.8.6; the code accepts 0.8.6, 0.8.7 and 1.0.0.)
    - Database name `episteme` (or create it in B2).
 3. Neon's Free plan support is "Community" (https://neon.com/pricing).
 
@@ -363,12 +363,12 @@ npx tsx scripts/deploy/preflight.ts --env-file ~/.episteme/production.env
 With the lead's go-ahead:
 
 ```bash
-npx vercel@60.1.3 link     # create or link "immersive-episteme"; decline connecting Git for now
+npx vercel@69.10.0 link     # create or link "immersive-episteme"; decline connecting Git for now
 ```
 
 In the Vercel dashboard → Project → Settings, check:
 - Framework Next.js; Install comes from `vercel.json` (`npm ci`); Build is the default `npm run build`. The invite gate in `src/proxy.ts` is proven by the proxy tests (DR-127).
-- Node.js 24.x.
+- Node.js 26.x.
 - **Function region:** the value preflight printed and you committed in step 1.1 (`sin1` for Option B, `bom1` for Option A; Vercel reads it from `vercel.json`). Default otherwise is Washington: "By default, Vercel Functions execute in *Washington, D.C., USA* (`iad1`) **for all new projects**"; Hobby gets "| Hobby | Single region |" (https://vercel.com/docs/functions/configuring-functions/region). Region codes: "| sin1 | ap-southeast-1 | Singapore |" and "| bom1 | ap-south-1 | Mumbai, India |" (https://vercel.com/docs/regions).
 - Fluid compute on; memory default; Deployment Protection **Standard Protection** ("Protects all deployments **except** production domains", https://vercel.com/docs/deployment-protection; production relies on the app's invite gate); System Environment Variables on.
 - Pro only: Settings → Billing → Spend Management. "Setting a spend amount does not stop usage on its own. To stop incurring costs above your spend amount, turn on Pause Production Deployments so Vercel pauses your projects when the amount is reached." Pausing shows visitors "a 503 DEPLOYMENT_PAUSED error" (https://vercel.com/docs/spend-management), so the lead chooses.
@@ -383,7 +383,7 @@ powershell -File scripts\deploy\push-env.ps1 -EnvFile $HOME\.episteme\production
 
 - The dry run prints names, types and sizes, never values. The real run sends each value over stdin as Secret or Config (`--sensitive` / `--no-sensitive`).
 - It prints the linked project before writing: stop if it is not `immersive-episteme`.
-- Verify: `npx vercel@60.1.3 env ls production`. Secret values "are write-only after saving" (https://vercel.com/docs/environment-variables/sensitive-environment-variables), so check values with preflight, not `env pull`.
+- Verify: `npx vercel@69.10.0 env ls production`. Secret values "are write-only after saving" (https://vercel.com/docs/environment-variables/sensitive-environment-variables), so check values with preflight, not `env pull`.
 - Every env change needs a new deployment: "they only apply to new deployments" (https://vercel.com/docs/environment-variables). This includes the `MEDIA_S3_*` values: the CSP is computed at build time.
 - One variable later: `-Only NAME -Force -Yes`.
 
@@ -394,11 +394,11 @@ powershell -File scripts\deploy\push-env.ps1 -EnvFile $HOME\.episteme\production
 ```bash
 npx tsx scripts/deploy/preflight.ts --env-file ~/.episteme/production.env   # must PASS
 git status --porcelain                                                      # must be empty: the CLI uploads the working tree
-npx vercel@60.1.3 deploy          # preview first
-npx vercel@60.1.3 deploy --prod   # production, after the lead's go-ahead
+npx vercel@69.10.0 deploy          # preview first
+npx vercel@69.10.0 deploy --prod   # production, after the lead's go-ahead
 ```
 
-- The build log must show `npm ci` and Node 24.
+- The build log must show `npm ci` and Node 26.
 - `.vercelignore` keeps `.env` and bulky output out of the CLI upload ("When using the CLI to deploy, the maximum size of the source files that can be uploaded is limited to 100 MB for Hobby", https://vercel.com/docs/limits).
 - `APP_BUILD_VERSION` must be the SHA of exactly the commit you deploy; with a CLI deploy there is no Git SHA, so `-BuildVersionFromGit` sets it. After any new commit: `push-env.ps1 -Only APP_BUILD_VERSION -BuildVersionFromGit -Force -Yes`, then deploy.
 
@@ -740,7 +740,7 @@ Use it only when the lead decides that verification done locally must move as it
    unset PGURL
    ```
    RDS: libpq does not read `NODE_EXTRA_CA_CERTS`; copy the CA bundle in (`docker cp ~/.episteme/ap-south-1-bundle.pem immersive-episteme-db:/tmp/rds-ca.pem`) and add `&sslrootcert=/tmp/rds-ca.pem` to the URL.
-   **Not verified:** whether `pg_restore` as `episteme_app` on Neon accepts the dump's extension entries when the extensions already exist (expected: yes, `pg_dump` writes `CREATE EXTENSION IF NOT EXISTS`), and that local pgvector 0.8.7 against Neon's 0.8.6 makes no difference (expected: none, no column uses `vector`).
+   **Not verified:** whether `pg_restore` as `episteme_app` on Neon accepts the dump's extension entries when the extensions already exist (expected: yes, `pg_dump` writes `CREATE EXTENSION IF NOT EXISTS`), and that local pgvector 1.0.0 against Neon's 0.8.6 makes no difference (expected: none, no column uses `vector`).
 4. **Then, as on any database:** preflight (`migrations current` must PASS), 5.2 `db:seed:reference`, 5.3 `content:bootstrap:remote` (both idempotent), Route A for the photos, and step 6.
 5. Delete the dump file once production is confirmed; it holds staff accounts and password hashes.
 
@@ -787,7 +787,7 @@ unset URL
 
 ### 8.4 Rollback
 
-- **App:** `npx vercel@60.1.3 rollback`. "On the hobby plan, you can only roll back to the previous production deployment." Undo with `npx vercel@60.1.3 promote <deployment-url>` (https://vercel.com/docs/cli/rollback).
+- **App:** `npx vercel@69.10.0 rollback`. "On the hobby plan, you can only roll back to the previous production deployment." Undo with `npx vercel@69.10.0 promote <deployment-url>` (https://vercel.com/docs/cli/rollback).
 - **Env variable:** push the old value with `push-env.ps1 -Only NAME -Force -Yes`, then redeploy.
 - **Database:** a rollback does not undo migrations. Restore the pre-migration snapshot (A) or dump (B) only when the lead asks.
 - **Leaked invite code:** Admin → Invite Codes → Revoke. It takes effect at once for new visitors and, on their next request, for every browser that already used the code, including participants part-way through a study (DR-114). **Leaked `BETTER_AUTH_SECRET`:** new value, push, redeploy; everyone is signed out and must redeem their invite again.
@@ -827,7 +827,7 @@ unset URL
 1. **To check on the first Option B deploy:** NOTIFY through the pooler reaching the direct LISTEN; R2 accepting the signed checksum header; Neon extension creation as `neondb_owner`; LISTEN keeping the compute awake.
 2. **First run against a remote database:** `db:seed:reference` and `content:bootstrap:remote` were tested on throwaway local databases only (each run twice; counts in 5.2 and 5.3). On the first deploy, check that `/explore` shows the museum.
 3. **Route B (7.2) is not tested.** `prep-verify` is merged, so section 7.1 runs from `main`.
-4. **This file is the whole procedure.** `.claude/skills/vercel-deploy` is a local, git-ignored checklist of the deleted deployment and does not reach a recipient of the repository. What a recipient needs from it is here: Vercel Hobby deployed from GitHub with `vercel.json` `"regions": ["sin1"]` next to a Neon `aws-ap-southeast-1` project; media in Neon Object Storage (B4-N); `APP_BUILD_VERSION` left unset on Git deploys; the pinned CLI `npx vercel@60.1.3`; Hobby deploys only commits authored by the Hobby team owner (https://vercel.com/docs/git); migrations, reference data and the public demo from a workstation through `with-env` (5.1 to 5.3), never in the Vercel build; and a Google OAuth redirect URI of `https://<production domain>/api/auth/callback/google` (6.4). The older RDS-only runbook (`bom1`, `/study?invite=<CODE>` link shape) is replaced by this file. The participant link shape in the code is `/study?code=<slug>&invite=<code>`.
+4. **This file is the whole procedure.** `.claude/skills/vercel-deploy` is a local, git-ignored checklist of the deleted deployment and does not reach a recipient of the repository. What a recipient needs from it is here: Vercel Hobby deployed from GitHub with `vercel.json` `"regions": ["sin1"]` next to a Neon `aws-ap-southeast-1` project; media in Neon Object Storage (B4-N); `APP_BUILD_VERSION` left unset on Git deploys; the pinned CLI `npx vercel@69.10.0`; Hobby deploys only commits authored by the Hobby team owner (https://vercel.com/docs/git); migrations, reference data and the public demo from a workstation through `with-env` (5.1 to 5.3), never in the Vercel build; and a Google OAuth redirect URI of `https://<production domain>/api/auth/callback/google` (6.4). The older RDS-only runbook (`bom1`, `/study?invite=<CODE>` link shape) is replaced by this file. The participant link shape in the code is `/study?code=<slug>&invite=<code>`.
 5. **State at handover (2026-11-08, DR-124):** nothing is deployed (`https://immersive-episteme.vercel.app/` answers `X-Vercel-Error: DEPLOYMENT_NOT_FOUND`). The Neon project of the earlier deployment still answers and its bucket `episteme-media` still exists; the Google OAuth client still lists that domain's redirect URI. The next deployer redoes them under their own accounts, or the lead deletes them (8.4 "Remove everything").
 
 Resolved by the production data path (commit `748675e`, merged from `prep-all`): reference data now loads alone through `with-env` (`db:seed:reference`, 5.2), and the public demo museum has a production path (`content:bootstrap:remote`, 5.3). The region for either option comes from preflight (step 1.1; `scripts/deploy/lib/topology.ts` handles Neon and RDS), so the former "Option A needs two edits" item is gone.
