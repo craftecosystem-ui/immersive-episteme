@@ -107,13 +107,28 @@ function* tangentSteps(positions: Float32Array, uvs: Float32Array, indices: Uint
     const oy = ty - ny * d;
     const oz = tz - nz * d;
     const scale = 1 / (Math.sqrt(ox * ox + oy * oy + oz * oz) || 1);
+    let px = ox * scale;
+    let py = oy * scale;
+    let pz = oz * scale;
+    if (px * px + py * py + pz * pz === 0) {
+      const fx = Math.abs(nx) < 0.9 ? 1 : 0;
+      const fy = Math.abs(nx) < 0.9 ? 0 : 1;
+      const fz = 0;
+      const qx = ny * fz - nz * fy;
+      const qy = nz * fx - nx * fz;
+      const qz = nx * fy - ny * fx;
+      const unit = 1 / (Math.sqrt(qx * qx + qy * qy + qz * qz) || 1);
+      px = qx * unit;
+      py = qy * unit;
+      pz = qz * unit;
+    }
     const hx = ny * tz - nz * ty;
     const hy = nz * tx - nx * tz;
     const hz = nx * ty - ny * tx;
     const test = hx * across[v * 3]! + hy * across[v * 3 + 1]! + hz * across[v * 3 + 2]!;
-    tangents[v * 4] = ox * scale;
-    tangents[v * 4 + 1] = oy * scale;
-    tangents[v * 4 + 2] = oz * scale;
+    tangents[v * 4] = px;
+    tangents[v * 4 + 1] = py;
+    tangents[v * 4 + 2] = pz;
     tangents[v * 4 + 3] = test < 0.0 ? -1.0 : 1.0;
   }
 }
