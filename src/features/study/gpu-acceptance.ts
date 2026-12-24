@@ -1,4 +1,4 @@
-const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|microsoft basic render|software/i;
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|basic render|microsoft basic|software/i;
 
 export function isSoftwareRenderer(renderer: string | null | undefined): boolean {
   return !!renderer && SOFTWARE_RENDERER.test(renderer);
@@ -19,6 +19,14 @@ export function detectWebgl(doc: Document = document): 1 | 2 | null {
   return null;
 }
 
+function hasHardwareContext(doc: Document): boolean {
+  const canvas = doc.createElement("canvas");
+  const options = { failIfMajorPerformanceCaveat: true };
+  const gl = (canvas.getContext("webgl2", options) ?? canvas.getContext("webgl", options)) as WebGLRenderingContext | null;
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return gl !== null;
+}
+
 export function detectSoftwareRenderer(doc: Document = document): boolean {
   try {
     const canvas = doc.createElement("canvas");
@@ -27,7 +35,7 @@ export function detectSoftwareRenderer(doc: Document = document): boolean {
     const dbg = gl.getExtension("WEBGL_debug_renderer_info");
     const renderer = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
     gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return isSoftwareRenderer(renderer);
+    return isSoftwareRenderer(renderer) || !hasHardwareContext(doc);
   } catch {
     return false;
   }

@@ -240,7 +240,8 @@ for (const door of ["2d", "immersive"] as const) {
 
 test("the server ends learning at the cap whatever the page does", async ({ browser }) => {
   const { page, code, journey } = await enrol(browser, CAP_STUDY);
-  await throughPracticeToLearning(page, await throughConsentToAllocation(page, { ...journey, label: "cap" }));
+  const door = await throughConsentToAllocation(page, { ...journey, label: "cap" });
+  await throughPracticeToLearning(page, door);
   const { sessionId } = await sessionByCode(code, CAP_STUDY);
   const clock = await db().query<{ learning_budget_seconds: number; learning_ends_at: Date }>("SELECT learning_budget_seconds, learning_ends_at FROM study_sessions WHERE id = $1", [sessionId]);
   expect(clock.rows[0]!.learning_budget_seconds).toBe(120);

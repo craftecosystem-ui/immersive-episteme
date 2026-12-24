@@ -1199,6 +1199,27 @@ export async function recordWalkthroughWebglFailure(
   });
 }
 
+export async function applyDeviceCheckBeforeWalkthrough(pool: Pool | PoolClient, sessionId: string, opts: { appBuild: string }): Promise<WalkthroughFailureOutcome> {
+  const s = await loadSessionState(pool, sessionId);
+  const check = s?.device.check as { verdict?: unknown } | undefined;
+  if (!s || s.condition !== "immersive" || check?.verdict !== "webgl_reassign") return { kind: "ignored" };
+  const version = s.device.webglVersion;
+  return recordWalkthroughWebglFailure(pool, sessionId, { webglVersion: version === 1 || version === 2 ? version : null, softwareRenderer: s.device.softwareRenderer === true }, opts);
+}
+
+export async function reassignedSuccessor(pool: Pool | PoolClient, sessionId: string): Promise<{ sessionId: string; condition: LearningCondition } | null> {
+  const r = await pool.query<{ id: string; interface: ConditionInterface }>(
+    `SELECT ss.id, sc.interface FROM audit_log al
+       JOIN study_sessions ss ON ss.id::text = al.after->>'toSessionId'
+       JOIN study_conditions sc ON sc.id = ss.condition_id
+      WHERE al.entity = 'study_session' AND al.entity_id = $1 AND al.action = 'study.session_reassigned' AND ss.status = 'in_progress'
+      LIMIT 1`,
+    [sessionId],
+  );
+  const row = r.rows[0];
+  return row ? { sessionId: row.id, condition: conditionFromInterface(row.interface) } : null;
+}
+
 async function reassignToConventional(
   c: PoolClient,
   s: SessionState,
