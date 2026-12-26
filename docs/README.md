@@ -36,10 +36,10 @@ specification is [DESIGN.md](../DESIGN.md), and the content files' format is [co
 | [foundation.md](architecture/foundation.md) | the application's structure, the permission model and its enforcement layers, the participant-session model |
 | [knowledge-schema.md](architecture/knowledge-schema.md) | the knowledge and research data schema, demo isolation, the invariants the database enforces, the import mapping |
 | [knowledge-graph-validation.md](architecture/knowledge-graph-validation.md) | the knowledge-graph rules, the validation report and content snapshots |
-| [data-and-telemetry-layer.md](architecture/data-and-telemetry-layer.md) | the learning context, the knowledge read model, telemetry ingestion and time accounting, dashboard rollups, content import |
-| [spatial-compiler.md](architecture/spatial-compiler.md) | the deterministic knowledge-to-space compiler, its rules and validation |
+| [data-and-telemetry-layer.md](architecture/data-and-telemetry-layer.md) | the learning context, the study photographs, telemetry ingestion and time accounting, dashboard rollups, content import |
+| [spatial-compiler.md](architecture/spatial-compiler.md) | history: the knowledge-to-space compiler removed with the first museum (DR-076), and the tables that remain |
 | [immersive-rendering-quality.md](architecture/immersive-rendering-quality.md) | what Door 2 must meet: defect classes, performance budgets per tier, the verification protocol |
-| [immersive-rendering-results.md](architecture/immersive-rendering-results.md) | the measured runs against that specification |
+| [immersive-rendering-results.md](architecture/immersive-rendering-results.md) | history: the measured runs of the first museum against that specification |
 | [design-reuse-catalogue.md](architecture/design-reuse-catalogue.md) | what was taken from `virtual-walkthrough`, and what was not |
 
 ## Decisions
@@ -57,7 +57,7 @@ specification is [DESIGN.md](../DESIGN.md), and the content files' format is [co
 |---|---|
 | [deploy/RUNBOOK.md](deploy/RUNBOOK.md) | the step-by-step handover: the data-location decision, accounts, environment, preflight, deploy, production data, first staff account, invite codes, backups |
 | [deploy/RESEARCH.md](deploy/RESEARCH.md) | the vendor research behind the runbook, with verbatim quotes |
-| [deploy/aws-resources.md](deploy/aws-resources.md) | the AWS account and the resources and costs of Option A |
+| [deploy/aws-resources.md](deploy/aws-resources.md) | the resources and expected costs of Option A |
 
 ## Research
 
@@ -113,7 +113,8 @@ can be drafted from it. Its rules are in [research/design-process/README.md](res
 
 [readme-kit/README_STYLE.md](readme-kit/README_STYLE.md) is the house style these pages follow: the README anatomy,
 the generated SVG templates in `readme-kit/assets/` (built from `readme-kit/kit.json`, never edited by hand), the
-mermaid theme and the table rules. `.github/workflows/readme-check.yml` checks every Markdown file here on each push.
+mermaid theme and the table rules. `.github/workflows/readme-check.yml` checks every Markdown file here on each push and pull request that
+changes one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="readme-kit/assets/footer-dark.svg">
