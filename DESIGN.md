@@ -1,13 +1,13 @@
 # Immersive Episteme: Walking The Process, Design Rulebook
 
 ## 0. The Project Lead's Rules
-These are the lead's own words and findings from reviewing the look. They bind every agent and override everything below. Read them first. An agent that breaks one has not finished, whatever else passes.
+These are the lead's own words and findings from reviewing the look. They bind every contributor and override everything below. Read them first. Work that breaks one is not finished, whatever else passes.
 
 | # | The lead said | What it means, and how it is tested |
 |---|---|---|
 | L1 | "the way you designed the 3D site sucked ... everything was looking bland and text was hanging in a frame? gross" | Door 2 is a real working place full of objects, led by the cloth. No slab, plate, panel or frame exists to carry words. Rules 1-5, 21. |
 | L2 | "the cloth which is touching the well is going through its texture and some cloth is sinking under the ground ... This shouldn't happen" | Nothing passes through anything. Scene check, Section 13. |
-| L3 | "the products are going through and out of the boundary walls" and "Ensure this type of obvious issue isn't made by your agents in this project" | Everything stays inside its yard. Scene check, Section 13. Every agent looks at the whole scene and at close-ups before reporting. |
+| L3 | "the products are going through and out of the boundary walls" | Everything stays inside its yard. Scene check, Section 13. Every contributor looks at the whole scene and at close-ups before reporting. |
 | L4 | "Material of what you'll build be of high quality; 3D objects and textures shouldn't tear however zoomed in they are" and "every material and texture should be of high quality" | Real scanned materials and models at the Section 10 densities. No procedural stand-in for any large or close surface. |
 | L5 | "zooming in is giving pixelated view" and "everything that is visible from user's eye shouldn't look pixelated" | Review images at 3840 by 2160 from the running scene. Density floors, Section 10.1. Boundary walls are named specifically. |
 | L6 | "labels are looking very poor it looks like somebody has pasted a paper for sake of it" | No paper, strips, tags or plates. Names are painted on a real surface of the work. Section 9. |
@@ -24,8 +24,8 @@ These are the lead's own words and findings from reviewing the look. They bind e
 - **Clean Architecture.** Each new feature has `domain` (pure rules and types, no framework, no three.js, no database, no React), `application` (use cases, depends only on domain and on ports it defines), `infrastructure` (three.js, database, files, adapters that implement ports) and `ui` (React, depends on application and domain). Dependencies point inward only. `domain` never imports outward. The `no-restricted-imports` layer rule in `eslint.config.mjs` enforces this for the process, walkthrough and course features (DR-127).
 
 ## 1. Status And Scope
-- **Status:** binding for every coding agent. Agent briefs must cite this file and Section 0 by name. Where this file and Concept Note rev2 differ, the note wins, except for the look, where Section 0 wins.
-- **Requirements:** Concept Note rev2 (1 Nov 2026), `D:\Work\IIT-KGP\Immersive_Episteme_Paper1_Concept_Note_rev2.docx`.
+- **Status:** binding for every change to the code. Where this file and Concept Note rev2 differ, the note wins, except for the look, where Section 0 wins.
+- **Requirements:** Concept Note rev2 (1 Nov 2026), kept outside the repository.
 - **Covers:** Door 1, Door 2, practice, product hall, study and staff screens. "The artisan and science layers, the Comparison Hall and the seven-room topic structure move to Paper 2."
 - **One system (DR-119):** every public, study, CMS, research and admin screen and both doors use this file. The tokens live in `src/styles/walking-tokens.css`, mapped into Tailwind by `src/app/globals.css`; the earlier Atlas system and its light, dark and high-contrast themes are retired, and the `no-restricted-syntax` rule in `eslint.config.mjs` rejects its token names.
 - **Content:** state no craft fact. Stage, tool and material names come from `content/traditions/*/tradition.json`; captions and labels from the checked knowledge base. Anything not yet checked keeps a visible `Sample Text` or proxy mark.
@@ -58,7 +58,7 @@ Thresholds marked (derived) are this file's own and are not from the note.
 19. **Must not look AI-generated or templated.** Test: Section 12 scan and the look check.
 20. **Sample text and demo data are marked.** `Sample Text` in mock-ups; `Demo:` prefix and `is_demo = true` for demo records, never publishable into a study.
 21. **Nothing passes through anything.** No solid, cloth or textile may enter another solid, a wall or the ground, or stand outside its yard. Test: the scene check in Section 13 reports zero hits for every scene, and it is proven to catch a planted fault.
-22. **Nothing visible looks pixelated, torn or low quality.** Test: Section 10.1 density floors and the close-up review in Section 13. Look at the whole scene and at the nearest reachable distance. Agents do not report work they have not looked at.
+22. **Nothing visible looks pixelated, torn or low quality.** Test: Section 10.1 density floors and the close-up review in Section 13. Look at the whole scene and at the nearest reachable distance. Nobody reports work they have not looked at.
 
 ## 4. Colour
 Strong colour in the world comes from the cloth and the dye. The interface has one colour, turmeric. These values are exact and live in one token file. No other hex appears in interface code.
@@ -310,10 +310,10 @@ Do not use a `Leave This Station?` dialog as a nudge in the study: Door 1 has no
 - Tradition-coded interface colours; colour-coded walls as landmarks.
 - A per-frame shadow pass, real-time global illumination, screen-space reflections.
 - Hover, approach or distance logic that hides labels. A choice of door. A preview of the unassigned door's content.
-- Craft facts written by an agent, unsourced captions, files with no manifest row, new typefaces, new label forms, tokens outside Section 4.
+- Invented craft facts, unsourced captions, files with no manifest row, new typefaces, new label forms, tokens outside Section 4.
 
 ## 13. Compliance Checklist
-Nobody reports 3D or interface work as done without this. Agents state which items were run and paste the numbers.
+Nobody reports 3D or interface work as done without this. State which items were run and paste the numbers.
 
 **Mechanical. All must pass.**
 
@@ -366,7 +366,7 @@ Decisions taken while the lead was away are recorded as decision records in `doc
 
 ## 15. Sources
 ### 15.1 Concept Note Rev2
-`D:\Work\IIT-KGP\Immersive_Episteme_Paper1_Concept_Note_rev2.docx`, read from a text extraction. Quotes were matched mechanically against that extraction.
+The note is kept outside the repository and was read from a text extraction. Quotes were matched mechanically against that extraction.
 
 | Locator | Verbatim quote |
 |---|---|
@@ -379,7 +379,7 @@ Decisions taken while the lead was away are recorded as decision records in `doc
 | Section 6 | "Each tool and material is a single 3D model (modelled or licensed, with credit recorded like the photographs); the course uses fixed renders of the same models." |
 
 ### 15.2 Literature
-Checked 2026-11-08 (DR-124): each source was fetched again, archived with its SHA-256 at `D:/Work/IIT-KGP/Paper_1-artifacts/sources/literature-2026-11-08/` (`check.json`), and each quote found verbatim by script (whitespace, quote marks and dashes normalised). The Grossman PDF's text layer renders the degree sign as the letter o ("±55o"); the quote is otherwise verbatim. Those earlier notes' design conclusions are not used.
+Checked 2026-11-08 (DR-124): each source was fetched again, archived with its SHA-256 outside the repository, and each quote found verbatim by script (whitespace, quote marks and dashes normalised). The Grossman PDF's text layer renders the degree sign as the letter o ("±55o"); the quote is otherwise verbatim. Those earlier notes' design conclusions are not used.
 
 | Used for | Source and locator | Verbatim quote |
 |---|---|---|
