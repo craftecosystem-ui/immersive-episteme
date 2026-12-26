@@ -36,6 +36,8 @@ flowchart LR
 
 ---
 
+> **Read 2026-10-16.** The versions and `engines` quoted here are those of that day; today the app runs on Node 26 and Next.js 16.5, and the site was deployed on a Supabase database (see "What runs today" in the [runbook](RUNBOOK.md)).
+
 ## 1. What affects our setup (summary)
 
 | # | Finding | Effect on us | Action |

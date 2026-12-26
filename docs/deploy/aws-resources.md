@@ -5,22 +5,18 @@
 
 # <img src="../readme-kit/assets/icons/cloud.svg" width="32" align="top" alt="">&nbsp; AWS resources
 
-This file records the project's AWS account and resources: names, IDs and settings, never secrets. The `aws-provision` skill keeps it up to date.
+The AWS resources of Option A in the [runbook](RUNBOOK.md) and what they are expected to cost. No secrets and no account data: who owns the account, and its ID, are with the project lead.
 
 ## Account
 
 | Field | Value |
 |---|---|
-| Account name | AI Craft Ecosystem |
-| Account ID | 626159998512 |
-| Owner | cxa.craftecosystem@gmail.com (Centre of Excellence for Unified AI-Enabled Craft Ecosystem Platform, IIT Kharagpur) |
 | CLI profile | `cxa` (sign in with `aws login --profile cxa`) |
 | Region for this project | `ap-south-1` (Mumbai) |
-| Billing plan | Paid plan, active. Credits remaining when first checked: USD 44.66 (`aws freetier get-account-plan-state`) |
 
-These values were checked with `aws sts get-caller-identity` and `aws account get-account-information`. Every command must run against this account ID. The project lead also has a separate work AWS account; never use it for this project.
+Before any command, `aws sts get-caller-identity --profile cxa` must print the account ID the lead gave you.
 
-**Other usage.** The account already shows small usage from other work (Lambda, SQS, SNS in ap-south-1, Glue, KMS, CloudWatch), all within the Always Free limits. Budgets and alarms set up for this project should be tagged and filtered to this project's resources where possible.
+**The owner check in preflight.** `scripts/deploy/preflight.ts` passes `ExpectedBucketOwner` to its bucket check when this file holds a table row `Account ID` with the 12-digit number. The number is not kept in a public repository, so without that row preflight still checks the bucket but not who owns it. To run the full check, add the row to your working copy, run preflight, and take it out again before deploying.
 
 ## Expected monthly cost (on-demand, ap-south-1, AWS Price List API)
 
@@ -33,9 +29,8 @@ These values were checked with `aws sts get-caller-identity` and `aws account ge
 | S3 Standard (a few MB of media) | USD 0.025 per GB-month (first 50 TB) | under USD 0.01 |
 | **Total** | | **about USD 21.6** |
 
-- **Credits:** the USD 44.66 covers about two months of this. After that, charges go to the account's payment method.
 - **Burstable instances:** RDS T4g instances can bill for CPU above their baseline. The `CPUCreditBalance` and CPU alarms watch for this.
 
 ## Resources
 
-None created yet.
+One is in use, seen from outside on 26 December 2026: the private S3 bucket for media in `ap-south-1`, which the live site names in its content security policy and which refuses an unsigned request (403). No RDS instance is recorded; the site was deployed on a Supabase database (see "What runs today" in the [runbook](RUNBOOK.md)).

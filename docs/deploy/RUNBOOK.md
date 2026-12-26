@@ -3,17 +3,19 @@
   <img src="../readme-kit/assets/divider-light.svg" width="100%" alt="">
 </picture>
 
-# <img src="../readme-kit/assets/icons/rocket.svg" width="32" align="top" alt="">&nbsp; Deployment Runbook: Handover to Ankit
+# <img src="../readme-kit/assets/icons/rocket.svg" width="32" align="top" alt="">&nbsp; Deployment Runbook
 
-This runbook takes Immersive Episteme from "code on `main`" (the deploy kit, the production data path and the concept verification runner, all merged) to "live, invite-only, with the first staff account, the public demo museum and invite codes". It is written for Ankit, who deploys. Read it once end to end before starting.
+This runbook takes Immersive Episteme from "code on `main`" (the deploy kit, the production data path and the concept verification runner, all merged) to "live, invite-only, with the first staff account, the public demo museum and invite codes". It is written for the person who deploys. Read it once end to end before starting.
 
 **How to read the sources.** Every vendor fact below keeps its URL and a verbatim quote, copied from the research notes that read the vendor pages on 2026-10-16 (`docs/deploy/RESEARCH.md`: sections 1 to 17, cited as R§n, and its Neon and Cloudflare R2 addendum, cited as N§n). At the merge (DR-061) every quote was matched mechanically: the Neon, Cloudflare, Vercel and AWS quotes against the pages (saved copies or the live page), the code and repository quotes against the repository. Three were corrected to the page text (Neon pricing, AWS Free Tier FAQ, Vercel Spend Management). Anything marked **Not verified** was not checked against the live service. Console click paths (menu and button names) come from the vendor docs and the research notes, **not from a live walk-through**, so a label may differ slightly on screen.
 
 **Ground rules that apply everywhere.**
-- Nothing is created, pushed or deployed until the project lead (Saurav) says so. Accounts are created by the account owner, not by a script.
+- Nothing is created, pushed or deployed until the project lead says so. Accounts are created by the account owner, not by a script.
 - Never paste a secret into chat, a ticket, a commit or a document. Secrets live in one file outside the repository (step 3.1) and in Vercel as Secret variables.
-- Signing in to a CLI is interactive: type it yourself (in Claude Code, prefix it with `!`).
+- Signing in to a CLI is interactive: type it yourself.
 - All commands run from the repository root, on the commit being deployed, with Node 26 on the PATH (`package.json` `engines.node` is `"26.x"`).
+
+**What runs today, and what this runbook covers.** Looked at on 26 December 2026: `https://immersive-episteme.vercel.app` answers and sends a visitor without an invite to `/invite`, and its content security policy names an Amazon S3 bucket in `ap-south-1` as the media store. The function region is `bom1` (`vercel.json`). The database it was deployed on is Supabase PostgreSQL 17 in Mumbai (commit `cc6a55a`): the migrations define `uuidv7()` where the server lacks it, and `EXPECTED_DB` in `scripts/db/_shared.ts` accepts PostgreSQL 17 and 18. That is Option A below with another database host. For such a host preflight cannot pass as it stands: `scripts/deploy/lib/topology.ts` recognises only `*.neon.tech` and `*.rds.amazonaws.com`, so the rows `database provider recognised` and `vercel.json regions` FAIL. Sections 5 to 8 apply to it; the steps that create an RDS instance or a Neon project do not.
 
 The order of a first deployment, by section (the production data of section 5 goes in before the first deploy, step 4.4):
 
@@ -60,8 +62,8 @@ flowchart LR
 > - **Neon has no region in India.** https://neon.com/docs/introduction/regions lists AWS regions only; the nearest to India is "AWS Asia Pacific (Singapore) — `aws-ap-southeast-1`". (N§3)
 > - **The Neon region cannot be changed later:** "**You cannot change the region**" after the project is created (same page, N§3). Moving later means a new project and a dump-and-restore.
 > - **What decides it:** the CXA/ETH/01 ethics protocol and the consent and information text. Neither is in the repository. The consent text and participant information sheet are **entered per study in the research console** (study page, Protocol configuration; activation refuses a study without them, DR-111) and stored in the database (`src/features/study/contracts.ts:172-174`: "Versioned consent text, shown verbatim; its sha256 is stored with the decision." ... "Participant information sheet shown before consent."). A repository review found **no text that promises storage in India**, on AWS or on IIT servers (N§9), and data location is still listed as an open ethics question (`docs/research/requirements-digest.md:363`, Q-R11).
-> - **Action before any real participant data:** the PI (Prof. Patnaik) or the lead reads the CXA/ETH/01 application and the consent text the team will enter. If either promises storage in India, use **Option A** (or amend the protocol). If not, either option is acceptable.
-> - **Recorded so far:** DR-055 records Neon + R2 (Option B) as the lead's default and leaves the provider to the deployer (Ankit), subject to this ethics check: "let him [Ankit] choose, he might choose AWS". The deploy kit detects either option from the env file (`scripts/deploy/lib/topology.ts`); the only per-option change is the `vercel.json` region, set in step 1.1 from what preflight prints.
+> - **Action before any real participant data:** the principal investigator or the lead reads the CXA/ETH/01 application and the consent text the team will enter. If either promises storage in India, use **Option A** (or amend the protocol). If not, either option is acceptable.
+> - **Recorded so far:** DR-055 records Neon + R2 (Option B) as the lead's default and leaves the provider to the deployer, subject to this ethics check. The deploy kit detects either option from the env file (`scripts/deploy/lib/topology.ts`); the only per-option change is the `vercel.json` region, set in step 1.1 from what preflight prints.
 >
 > Decision: ☐ Option A (AWS)  ☐ Option B (Neon + R2)   Checked against CXA/ETH/01 by: ________  Date: ________
 
@@ -72,9 +74,9 @@ flowchart LR
 | | **Option A: AWS RDS + S3** | **Option B: Neon + Cloudflare R2** |
 |---|---|---|
 | Data in India | Yes (Mumbai) | No (Singapore) |
-| Monthly cost | **about USD 21.6** on-demand, paid from the AWS account's credits first (USD 44.66 when checked, about two months), then billed to the account's card | **USD 0** on the free tiers |
+| Monthly cost | **about USD 21.6** on-demand, billed to the AWS account | **USD 0** on the free tiers |
 | Backups | RDS automated backups, 7 days, plus manual snapshots | **No real backups on Neon Free.** You run `pg_dump` on a schedule (step 8.2) |
-| Accounts needed | Vercel; the IIT AWS account (owner `cxa.craftecosystem@gmail.com`, ID `626159998512`) | Vercel; Neon; Cloudflare |
+| Accounts needed | Vercel; the Centre's AWS account | Vercel; Neon; Cloudflare |
 | Effort | More setup (budget, parameter group, IAM, CA bundle) | Less setup |
 | Kit status | Ready; `vercel.json` already `bom1` (step 1.1) | Ready; set `vercel.json` to `sin1` (step 1.1) |
 
@@ -139,7 +141,7 @@ If the line is missing, preflight could not derive a region (a database host tha
 | S3 Standard (a few MB of media) | USD 0.025 per GB-month | under USD 0.01 |
 | **Total** | | **about USD 21.6** |
 
-The account is on a Paid plan (checked: `accountPlanType: PAID`). AWS Free plan wording, for reference (https://aws.amazon.com/free/free-tier-faqs/): "Once your credits are exhausted, you will need to upgrade to a Paid plan to continue using your account and associated services."
+AWS Free plan wording, for reference (https://aws.amazon.com/free/free-tier-faqs/): "Once your credits are exhausted, you will need to upgrade to a Paid plan to continue using your account and associated services."
 
 **Option B (Neon Free).** https://neon.com/pricing, Free column: "$0 /month"; Instant restore storage "Free with limited window/size"; History window "Up to 6 hours or 1 GB of data changes"; Snapshots "1 snapshot"; Scheduled Backups: no entry for Free (Launch: "Daily/Weekly/Monthly"). https://neon.com/docs/introduction/plans: "1 GB/project, 20 GB account total"; "100 CU-hours/project/month (enough to run a 0.25 CU compute in a project for 400 hours/month)"; "Branch creation fails once you reach 10 branches per project."; egress "5 GB per project included". https://neon.com/docs/introduction/scale-to-zero: "Scale to zero is always enabled (computes suspend after 5 minutes of inactivity) and can't be disabled." A suspended compute "reactivates automatically within a few hundred milliseconds". (N§1)
 
@@ -159,16 +161,16 @@ The account is on a Paid plan (checked: `accountPlanType: PAID`). AWS Free plan 
 
 ### 2.A Option A: AWS RDS + S3
 
-Use the `aws-provision` skill in Claude Code (`.claude/skills/aws-provision/SKILL.md`) if you can: it runs the commands below with `--profile cxa`, checks the account ID first, and asks for a yes per resource. The console route, step by step:
+Every command below takes `--profile cxa`; check the account ID before the first one. The console route, step by step:
 
 **A1. Sign in and check the account.**
 1. Sign in to https://console.aws.amazon.com as an IAM Identity Center (SSO) admin with MFA. Never use the root user for this work, never create root access keys.
-2. Top right: account menu → check the account ID is **626159998512** and the region selector says **Asia Pacific (Mumbai) ap-south-1**. If either differs, stop. (The lead also has a separate work AWS account; never use it.)
-3. CLI, if you use it: `aws login --profile cxa`, then `aws sts get-caller-identity --profile cxa` must print `626159998512`. Pass `--profile cxa` on every command.
+2. Top right: account menu → check that the account ID is the one the lead gave you and the region selector says **Asia Pacific (Mumbai) ap-south-1**. If either differs, stop.
+3. CLI, if you use it: `aws login --profile cxa`, then `aws sts get-caller-identity --profile cxa` must print the same account ID. Pass `--profile cxa` on every command.
 
-**A2. Budget (before any resource).** Billing and Cost Management → Budgets → Create budget → Cost budget, monthly, **USD 5**, alerts at 20 %, 80 % and 100 % actual and 100 % forecast, to `cxa.craftecosystem@gmail.com`. A budget by itself only sends email. The skill can also attach an uploads-only deny policy as a budget action, which needs a second IAM role: "To use budget actions, you must create a service role for AWS Budgets." (https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-role.html). The lead chooses alerts only, or alerts plus the action.
+**A2. Budget (before any resource).** Billing and Cost Management → Budgets → Create budget → Cost budget, monthly, **USD 5**, alerts at 20 %, 80 % and 100 % actual and 100 % forecast, to the account owner. A budget by itself only sends email. An uploads-only deny policy can be attached as a budget action, which needs a second IAM role: "To use budget actions, you must create a service role for AWS Budgets." (https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-role.html). The lead chooses alerts only, or alerts plus the action.
 
-**A3. Check PostgreSQL 18 is offered.** `aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'18')].EngineVersion" --output text --profile cxa --region ap-south-1`. If no 18.x exists, stop and tell the lead: the migrations check for PostgreSQL 18 (`EXPECTED_DB` in `scripts/db/_shared.ts`).
+**A3. Check that PostgreSQL 18 is offered** (17 is accepted too). `aws rds describe-db-engine-versions --engine postgres --query "DBEngineVersions[?starts_with(EngineVersion,'18')].EngineVersion" --output text --profile cxa --region ap-south-1`. If no 18.x exists, tell the lead: the migrations accept PostgreSQL 18 or 17 (`EXPECTED_DB` in `scripts/db/_shared.ts`).
 
 **A4. RDS parameter group.** RDS → Parameter groups → Create: family `postgres18`, name `immersive-episteme-pg18`. Edit it: `rds.force_ssl` = `1`. ("The `rds.force_ssl` parameter default value is 1 (on) for RDS for PostgreSQL version 15 and later", https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html, R§8; set it explicitly anyway.)
 
@@ -209,7 +211,7 @@ curl -fsSo ~/.episteme/ap-south-1-bundle.pem https://truststore.pki.rds.amazonaw
 
 Why: "If your connection parameters specify `sslmode=verify-ca` or `sslmode=verify-full`, then your client requires the RDS CA certificates to be in their trust store or referenced in the connection URL." (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html). The global bundle (174,560 bytes) would not fit Vercel's env limit: "a total of **64 KB** in Environment Variables **per-Deployment**" (https://vercel.com/docs/environment-variables, R§5).
 
-**A8. S3 bucket.** S3 → Create bucket → `immersive-episteme-media-626159998512`, region ap-south-1:
+**A8. S3 bucket.** S3 → Create bucket → `immersive-episteme-media-<account ID>`, region ap-south-1:
 - Block Public Access: all four on; Object Ownership: bucket owner enforced; SSE-S3; versioning on.
 - Permissions → Bucket policy: deny non-TLS (`"Condition":{"Bool":{"aws:SecureTransport":"false"}}`).
 - Management → Lifecycle: expire non-current versions after 30 days; abort incomplete multipart uploads after 1 day.
@@ -239,7 +241,7 @@ Vercel's own `AWS_*` values are not usable: "These values do not grant any AWS p
 1. Sign up at **https://neon.com** directly (not through Vercel).
 2. Create project:
    - **Region: AWS Asia Pacific (Singapore), `aws-ap-southeast-1`.** It cannot be changed later (section 0).
-   - **PostgreSQL 18.** (Neon PG18 ships pgvector 0.8.6; the code accepts 0.8.6, 0.8.7 and 1.0.0.)
+   - **PostgreSQL 18.** (Neon PG18 ships pgvector 0.8.6; the code accepts 0.8.2, 0.8.6, 0.8.7 and 1.0.0.)
    - Database name `episteme` (or create it in B2).
 3. Neon's Free plan support is "Community" (https://neon.com/pricing).
 
@@ -311,7 +313,7 @@ There is **no separate invite-gate secret**: the invite cookie is an HMAC token 
 | `PUBLIC_DEMO` | `auto` ("/explore is off while any real study is active") | Config |
 | `GOOGLE_CLIENT_ID` | optional: the Google OAuth client ID (section 6.4); set together with the secret, or leave both empty to offer email sign-in only | Config |
 | `GOOGLE_CLIENT_SECRET` | optional: the same client's secret (section 6.4) | **Secret** |
-| `MEDIA_S3_BUCKET` | `immersive-episteme-media-626159998512` (A8) | Config |
+| `MEDIA_S3_BUCKET` | `immersive-episteme-media-<account ID>` (A8) | Config |
 | `MEDIA_S3_REGION` | `ap-south-1` | Config |
 | `MEDIA_S3_ENDPOINT` | **leave empty** (AWS S3) | Config |
 | `MEDIA_S3_FORCE_PATH_STYLE` | **leave empty** (AWS S3) | Config |
@@ -354,7 +356,7 @@ Preflight and `push-env.ps1` refuse them: `NODE_ENV`, `TEST_DATABASE_URL`, `AUTH
 npx tsx scripts/deploy/preflight.ts --env-file ~/.episteme/production.env
 ```
 
-- Must end in `OVERALL PASS`, with one exception: before the first migration (5.1) the `migrations current` row FAILs and the run ends `OVERALL FAIL` for that row alone; that is expected here. Every other row must PASS, above all **`server + extensions`** (PostgreSQL 18; vector 0.8.6 or 0.8.7; pg_trgm 1.6; pgcrypto 1.4) and `role not superuser`.
+- Must end in `OVERALL PASS`, with one exception: before the first migration (5.1) the `migrations current` row FAILs and the run ends `OVERALL FAIL` for that row alone; that is expected here. Every other row must PASS, above all **`server + extensions`** (PostgreSQL 18 or 17; vector 1.0.0, 0.8.7, 0.8.6 or 0.8.2; pg_trgm 1.6; pgcrypto 1.4 or 1.3) and `role not superuser`.
 - Option A also shows `DATABASE_CA_PEM parses` and `rds.force_ssl = 1`; Option B shows `direct URL matches DATABASE_URL` and `DATABASE_CA_PEM not needed`.
 - It also checks the invite gate is in the source, the bucket keys can `HeadBucket`, an anonymous listing is refused, and CORS admits the production origin.
 
@@ -431,7 +433,7 @@ Run from your machine, never from the Vercel build, in this order. Every command
 |---|---|---|
 | 5.1 | `npm run db:migrate` | the schema |
 | 5.2 | `npm run db:seed:reference` | vocabulary only |
-| 5.3 | `npm run content:bootstrap:remote -- --i-understand-this-is-remote` | content, review snapshot, manifests, demo study |
+| 5.3 | `npm run content:bootstrap:remote -- --i-understand-this-is-remote` | content, review snapshot, demo study |
 | 5.4 | section 7 | verification and photos |
 
 All three commands are idempotent: rerun one after a failure or a timeout.
@@ -459,11 +461,11 @@ It never loads the demo dataset, users, participants, studies or content. Expect
 ```
 [db:seed:reference] main database postgresql://episteme_app:***@<host>/episteme?sslmode=verify-full
 [db:seed:reference] reference (knowledge categories, relationship types, event types) ok
-[db:seed:reference] instruments ok: inserted cognitive-load@2, mps-physical-presence@1, sus@2, ssq@2, umux-lite@2
+[db:seed:reference] instruments ok: inserted background@1, common-questions@1, cognitive-load@2, mps-physical-presence@1, sus@2, ssq@3, umux-lite@2
 [db:seed:reference]   knowledge_categories                 14
 [db:seed:reference]   relationship_types                   15
-[db:seed:reference]   event_types                          34
-[db:seed:reference]   assessments (instruments, not demo)  5
+[db:seed:reference]   event_types                          42
+[db:seed:reference]   assessments (instruments, not demo)  7
 ```
 
 **Check the host** in the first line. A second run prints `instruments ok: none new` and changes no row (tested on a throwaway local database: every table identical, row by row). Run it again after any deploy that adds event types or relationship types.
@@ -478,8 +480,7 @@ This builds what `/explore` and the professor's review of the deployed site show
 1. imports `content/` (concepts, claims, relationships, sources, media candidates; state `under_review`);
 2. with `--verify-as=<curator email>` (DR-131, DR-133), accepts each file's tradition, every source the file lists except those it marks `kind: "unverified"`, and every concept and link that it records as `verified` (`content/shared/*.json`, the six traditions, then `content/comparisons.json`, each with its `content/review/<slug>-verification.md` as evidence) through the same `transition()` the CMS uses, as that curator; it stops if the database refuses any of them;
 3. builds the **review** snapshot (draft, never publishable);
-4. compiles the spatial manifests: the three shortlisted traditions together, and each alone;
-5. creates the demo study `demo-review-walkthrough` (`is_demo`, non-experimental, draft) pinned to that snapshot and the combined manifest. `/explore` and the staff preview read the newest review snapshot that a demo study is pinned to, and that demo study (`findPreviewContent` in `src/server/learning/context-data.ts`). A review snapshot rebuilt from **CMS → Releases → Advanced → Rebuild review copy** has no demo study and is used only for comparison (DR-114).
+4. creates the demo study `demo-review-walkthrough` (`is_demo`, non-experimental, draft) pinned to that snapshot, with no manifest. `/explore` and the staff preview read the newest review snapshot that a demo study is pinned to, and that demo study (`findPreviewContent` in `src/server/learning/context-data.ts`). A review snapshot rebuilt from **CMS → Releases → Advanced → Rebuild review copy** has no demo study and is used only for comparison (DR-114).
 
 Unlike `dev:bootstrap` it **never** migrates (or touches a test database), never loads the demo seed, never creates staff, test or demo users or passwords, and never creates participants.
 
@@ -489,25 +490,21 @@ Guards (`scripts/content/remote-guard.ts`):
 - Any other argument than `--verify-as=<curator email>` is refused, including `--test`.
 - Without `--verify-as` the content stays `under_review`, and every door shows "Learning Content Is Not Available" (reason `content_unverified`): no learner is ever served a stage the snapshot has not verified (DR-131). Run it once without the flag, create the curator account (6.1), then run it again with `--verify-as=<that curator's email>`.
 
-Expected output (counts from the throwaway-database test on 2026-10-16 with today's `content/`; yours change with the content):
+Expected output (`scripts/content/bootstrap-remote.ts`, `scripts/content/public-demo.ts`; `<n>` depends on today's `content/`):
 
 ```
 [content:bootstrap:remote] target host <host>, database episteme (REMOTE); confirmed by --i-understand-this-is-remote
-[content:bootstrap:remote] schema current (21 migrations), reference data present
-[content:bootstrap:remote] content import: concepts +442 ~0 =0; relationships +715 ~0 =0; sources +112 =0; media +26 =0
-[content:bootstrap:remote] review snapshot created: ... items 2560
-[content:bootstrap:remote] manifest [ajrakh+machilipatnam-kalamkari+sanganeri] created: ... status valid ... (457 elements)
-[content:bootstrap:remote] manifest [ajrakh] created: ... (199 elements)
-[content:bootstrap:remote] manifest [sanganeri] created: ... (183 elements)
-[content:bootstrap:remote] manifest [machilipatnam-kalamkari] created: ... (183 elements)
-[content:bootstrap:remote] demo study demo-review-walkthrough created: ...
+[content:bootstrap:remote] schema current (32 migrations), reference data present
+[content:bootstrap:remote] content import: concepts +<n> ~0 =0; relationships +<n> ~0 =0; sources +<n> =0; media +<n> =0
+[content:bootstrap:remote] review snapshot created: id <id> label review-<hash> payload_sha256 <hash> items <n>
+[content:bootstrap:remote] demo study demo-review-walkthrough created: id <id> (is_demo, non-experimental, draft) snapshot <id>
 ```
 
-followed by row counts (`studies 1 (real 0, demo 1)`, `content_snapshots 1 (real 1, demo 0)`, `spatial_manifests 4`). Every manifest must say `status valid`.
+followed by row counts (`studies 1 (real 0, demo 1)`, `content_snapshots 1 (real 1, demo 0)`).
 
-**A second run changes nothing:** it prints `+0 ~0`, `unchanged` for the snapshot, every manifest and the demo study. The importer's own bookkeeping still records each run (one `audit_log` row and `content_packages.imported_at`); no content, snapshot, manifest or study row changes. The local `dev:bootstrap` and this command produce the same snapshot label and identical manifest hashes from the same `content/`.
+**A second run changes nothing:** it prints `+0 ~0`, `unchanged` for the snapshot and the demo study. The importer's own bookkeeping still records each run (one `audit_log` row and `content_packages.imported_at`); no content, snapshot or study row changes. The local `dev:bootstrap` and this command produce the same snapshot label from the same `content/`.
 
-Rerun it after `content/` changes or after verification (section 7): verified states are kept (the importer keeps a curator's decision over the file, knowledge-04), and when the database content changed it stores a new review snapshot and manifests and repoints the demo study.
+Rerun it after `content/` changes or after verification (section 7): verified states are kept (the importer keeps a curator's decision over the file, knowledge-04), and when the database content changed it stores a new review snapshot and repoints the demo study.
 
 **Not verified until the first deploy:** that `/explore` on the live site shows the museum (the commands were tested against a local database only; no server was started).
 
@@ -533,7 +530,7 @@ The first account of a deployment is a **Super Admin**, who may do everything; a
 The project account is then made Admin, after it has signed in once with Google and waits at **Awaiting Access**: by the Super Admin in **Admin → People** → row menu → **Give access…**, or with the command below, run after `npm ci` from a machine that reaches the database:
 
 ```bash
-npx tsx scripts/deploy/with-env.ts --env-file <your-env-file> -- npx tsx scripts/create-admin.ts --email cxa.craftecosystem@gmail.com --role admin
+npx tsx scripts/deploy/with-env.ts --env-file <your-env-file> -- npx tsx scripts/create-admin.ts --email <project account email> --role admin
 ```
 
 Without `ADMIN_PASSWORD` or `--password` the script only grants the role to an account that already exists and refuses an unknown email. Reload the page: the account opens the console.
@@ -726,7 +723,7 @@ Use it only when the lead decides that verification done locally must move as it
    (`createdb -T` needs no other connection to `episteme`: stop the local app server first.)
    - Participants, sessions or telemetry above 0: local test data. **Do not use Route B**; use Route A.
    - Demo concepts above 0: the local database has the demo seed (`dev:bootstrap`). Project rule: demo data goes to production only as the flagged dataset and only when the lead says yes. Without that yes, use Route A, or build a clean local database with the production path (5.1 to 5.3 against a new local database), verify there, and dump that one.
-   - Users: every local account becomes a production account **with its local password** (including accounts made by `scripts/content/create-curator.ts`, whose generated password sits in a local file). Keep only the real curators' accounts; after the restore, lock any other account and revoke its roles in **Admin → Users**.
+   - Users: every local account becomes a production account **with its local password** (including accounts made by `scripts/content/create-curator.ts`, whose generated password sits in a local file). Keep only the real curators' accounts; after the restore, lock any other account and revoke its roles in **Admin → People**.
 2. **Dump the copy** (the container has PostgreSQL 18 client tools, so none are needed on your machine):
    ```bash
    mkdir -p ~/.episteme/handover
@@ -813,9 +810,9 @@ unset URL
 
 | Topic | Contact |
 |---|---|
-| Go-ahead for any account, deploy, push or cost; the deploy kit; the code | Saurav Kumar (project lead) |
-| Ethics, consent text, data location (section 0), identified exports | Prof. Priyadarshi Patnaik (PI), with the CXA/ETH/01 file |
-| The IIT AWS account (owner, billing, credits) | `cxa.craftecosystem@gmail.com` (the Centre's account) |
+| Go-ahead for any account, deploy, push or cost; the deploy kit; the code | The project lead |
+| Ethics, consent text, data location (section 0), identified exports | The principal investigator, with the CXA/ETH/01 file |
+| The Centre's AWS account (owner, billing) | The Centre |
 | Vercel plan or commercial-use question | Vercel Support, via the Vercel dashboard (R§2) |
 | Neon (Free plan) | Community support only (https://neon.com/pricing, Support Plans, Free: "Community (Discord)") |
 | Cloudflare R2 | Cloudflare dashboard support for the account's plan (**not verified** what the free plan includes) |
@@ -827,7 +824,7 @@ unset URL
 1. **To check on the first Option B deploy:** NOTIFY through the pooler reaching the direct LISTEN; R2 accepting the signed checksum header; Neon extension creation as `neondb_owner`; LISTEN keeping the compute awake.
 2. **First run against a remote database:** `db:seed:reference` and `content:bootstrap:remote` were tested on throwaway local databases only (each run twice; counts in 5.2 and 5.3). On the first deploy, check that `/explore` shows the museum.
 3. **Route B (7.2) is not tested.** `prep-verify` is merged, so section 7.1 runs from `main`.
-4. **This file is the whole procedure.** `.claude/skills/vercel-deploy` is a local, git-ignored checklist of the deleted deployment and does not reach a recipient of the repository. What a recipient needs from it is here: Vercel Hobby deployed from GitHub with `vercel.json` `"regions": ["sin1"]` next to a Neon `aws-ap-southeast-1` project; media in Neon Object Storage (B4-N); `APP_BUILD_VERSION` left unset on Git deploys; the pinned CLI `npx vercel@69.10.0`; Hobby deploys only commits authored by the Hobby team owner (https://vercel.com/docs/git); migrations, reference data and the public demo from a workstation through `with-env` (5.1 to 5.3), never in the Vercel build; and a Google OAuth redirect URI of `https://<production domain>/api/auth/callback/google` (6.4). The older RDS-only runbook (`bom1`, `/study?invite=<CODE>` link shape) is replaced by this file. The participant link shape in the code is `/study?code=<slug>&invite=<code>`.
-5. **State at handover (2026-11-08, DR-124):** nothing is deployed (`https://immersive-episteme.vercel.app/` answers `X-Vercel-Error: DEPLOYMENT_NOT_FOUND`). The Neon project of the earlier deployment still answers and its bucket `episteme-media` still exists; the Google OAuth client still lists that domain's redirect URI. The next deployer redoes them under their own accounts, or the lead deletes them (8.4 "Remove everything").
+4. **This file is the whole procedure.** What the earlier deployment on Neon used, for a deployer who chooses it again: Vercel Hobby deployed from GitHub with `vercel.json` `"regions": ["sin1"]` next to a Neon `aws-ap-southeast-1` project; media in Neon Object Storage (B4-N); `APP_BUILD_VERSION` left unset on Git deploys; the pinned CLI `npx vercel@69.10.0`; Hobby deploys only commits authored by the Hobby team owner (https://vercel.com/docs/git); migrations, reference data and the public demo from a workstation through `with-env` (5.1 to 5.3), never in the Vercel build; and a Google OAuth redirect URI of `https://<production domain>/api/auth/callback/google` (6.4). The older RDS-only runbook (`bom1`, `/study?invite=<CODE>` link shape) is replaced by this file. The participant link shape in the code is `/study?code=<slug>&invite=<code>`.
+5. **Preflight and the live database:** `scripts/deploy/lib/topology.ts` has no rule for a Supabase host, so preflight ends `OVERALL FAIL` for a Supabase database ("What runs today", above). Until it has one, read every other row and check `vercel.json` `"regions"` by hand.
 
-Resolved by the production data path (commit `748675e`, merged from `prep-all`): reference data now loads alone through `with-env` (`db:seed:reference`, 5.2), and the public demo museum has a production path (`content:bootstrap:remote`, 5.3). The region for either option comes from preflight (step 1.1; `scripts/deploy/lib/topology.ts` handles Neon and RDS), so the former "Option A needs two edits" item is gone.
+Resolved by the production data path (commit `f689ab6`): reference data now loads alone through `with-env` (`db:seed:reference`, 5.2), and the public demo museum has a production path (`content:bootstrap:remote`, 5.3). The region for either option comes from preflight (step 1.1; `scripts/deploy/lib/topology.ts` handles Neon and RDS), so the former "Option A needs two edits" item is gone.
