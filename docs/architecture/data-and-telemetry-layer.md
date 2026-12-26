@@ -3,11 +3,11 @@
   <img src="../readme-kit/assets/divider-light.svg" width="100%" alt="">
 </picture>
 
-# <img src="../readme-kit/assets/icons/activity.svg" width="32" align="top" alt="">&nbsp; Data and telemetry layer (wave 0)
+# <img src="../readme-kit/assets/icons/activity.svg" width="32" align="top" alt="">&nbsp; Data and telemetry layer
 
-Status: current as of 2026-10-14. API reference for page authors of both learning conditions,
-the study pages, the CMS and the research console. Companion to `knowledge-schema.md` (tables),
-`foundation.md` (auth, participant sessions) and `spatial-compiler.md` (manifest format).
+API reference for page authors of both learning conditions,
+the study pages, the CMS and the research console. Companion to `knowledge-schema.md` (tables)
+and `foundation.md` (auth, participant sessions).
 
 How content, a door page and its telemetry connect:
 
@@ -60,20 +60,13 @@ getLearningContext(condition: "2d" | "immersive"): Promise<LearningContext>   //
 interface LearningContext {
   mode: "study" | "demo" | "preview";
   condition: "2d" | "immersive";
-  snapshotId: string;            // pass to every read-model call
   contentVersion: string;        // snapshot version label; telemetry `contentVersion`
-  manifestId: string | null;     // pass to getManifest (immersive)
   sessionId: string | null;      // study_sessions.id (study mode only)
-  participantPseudonym: string | null; // participant code, study mode only (never a name/email)
-  studyId: string | null;
-  nonExperimental: boolean;      // demo, preview, demo study or config.nonExperimental
-  contentUnderReview: boolean;   // snapshot includes content no curator verified: both doors show the under-review notice (DR-112)
-  traditionSlugs: string[];      // study config (demo/preview: the demo study's)
-  guidance: DoorGuidance;        // help time line, hint text and stall cue seconds, the same for both doors (DR-112)
-  scope: { minCompareTraditions: number }; // comparison-zone minTraditions of the pinned manifest's rule set
   telemetrySessionId: string;    // sessionId in study mode; stable uuid per demo cookie/staff user otherwise
   appBuild: string;              // APP_BUILD_VERSION
-  learningTime: LearningTimeBudget; // §4e: same budget rule in both conditions, server timestamps
+  guidance: DoorGuidance;        // time limit, hint text and stall seconds, the same for both doors (DR-112)
+  snapshotId: string;            // pass to every read-model call
+  photosShown: boolean;          // study config `figures.photos`
 }
 ```
 
@@ -110,67 +103,45 @@ flowchart TD
   (`demo-review-walkthrough`, created by `dev:bootstrap`), with that demo study's config.
 - Throws `LearningContextUnavailableError` (`reason`: `no_review_snapshot` | `session_not_found` |
   `study_has_no_snapshot` | `content_unverified`) when there is nothing to show. Render a friendly message.
-- Protocol settings are read ONLY here (`ctx.settings`, type in `src/features/learning/settings.ts`);
-  no page reads `studies.config` itself. `ctx.scope.minCompareTraditions` comes from the rule set
-  of the pinned manifest through the compiler's `comparisonMinTraditions` (default rule set
-  without a manifest), so the 2D scope and the 3D museum use the same comparison rule.
-- Familiarisation practice (D5): `getPracticeContext(condition)` (same guard and settings, never
-  touches the learning clock, `telemetrySessionId` = `practiceTelemetrySessionId(sessionId)` in
-  study mode) and `startPractice(condition)` in `src/server/learning/practice.ts`.
+- The doors get the study's settings only through this object: `guidance` and `photosShown` come
+  from `studies.config` (`doorGuidanceOf` in `context-data.ts`). A participant whose current step
+  is not learning is redirected to `/study/session`.
+- Familiarisation practice: `startPractice(condition)` in `src/server/learning/practice.ts` uses
+  the same guard and never touches the learning clock. For a participant it starts the
+  familiarisation step and returns the telemetry settings of that session; a staff preview or the
+  demo practises without telemetry.
 - It reads cookies and the DB: call it **inside `<Suspense>`** (cacheComponents is on) and pass
-  the ids down as arguments. Pure core for tests: `resolveLearningContext(access, { data, appBuild })`
+  the ids down as arguments. Pure core for tests: `resolveLearningContext(access, { data, appBuild, templates })`
   and `pgLearningContextData(pool)` in `src/server/learning/context-data.ts`.
 
 ```tsx
-// src/app/(learning)/learn/2d/traditions/[traditionKey]/page.tsx (sketch)
-export default function Page({ params }: PageProps<"/learn/2d/traditions/[traditionKey]">) {
-  return (
-    <LearningPage condition="2d">
-      <Suspense fallback={<Skeleton />}>
-        <Tradition params={params} />
-      </Suspense>
-    </LearningPage>
-  );
-}
-async function Tradition({ params }: { params: Promise<{ traditionKey: string }> }) {
-  const ctx = await getLearningContext("2d");
-  const { traditionKey } = await params;
-  const tradition = await getTradition(ctx.snapshotId, traditionKey);
-  if (!tradition) notFound();
-  const chain = await getProcessChain(ctx.snapshotId, traditionKey);
-  return <TraditionView tradition={tradition} chain={chain} unverified={ctx.unverifiedContent} />;
-}
+// src/app/(learning)/learn/door-session.tsx (shortened): both doors
+const ctx = await getLearningContext(condition);        // LearningContextUnavailableError -> <LearningUnavailable>
+const photos = ctx.photosShown ? await listStudyPhotos(ctx.snapshotId) : [];
+const templates = withStudyPhotos(assignedTemplates, photos);
+return (
+  <TelemetryProvider config={{ sessionId: ctx.telemetrySessionId, contentVersion: ctx.contentVersion, appBuild: ctx.appBuild, mode: ctx.mode }}>
+    <LearningSessionFrame endsAt={endsAt} serverNow={serverNow} warningMinutes={CAP_WARNING_MINUTES}>
+      <Door templates={templates} resume={resume} studyMode={ctx.mode === "study"} guidance={ctx.guidance} />
+    </LearningSessionFrame>
+  </TelemetryProvider>
+);
 ```
 
 ## 2. Knowledge read model — `src/server/knowledge/read-model.ts` (server-only)
 
-All functions are `'use cache'`, tagged `knowledge` + `snapshot:<id>` (`snapshotCacheTag(id)`),
-`cacheLife('max')`. Snapshots are immutable (published by trigger; review snapshots can never be
-published and are never rewritten; draft `release` snapshots are refused), so entries never go
-stale. Results are plain serialisable objects; types are exported from
-`src/features/knowledge/read/view.ts` (client-safe, import types from there in client components).
+The doors draw their stages, captions and sources from the stage templates (section 3). What they read from the
+snapshot is its study photographs: `listStudyPhotos(snapshotId)` returns `ConceptPhoto[]`, the
+photographs linked to the snapshot's concepts that pass the photo gate. It is `'use cache'`, tagged
+`knowledge`, `snapshot:<id>` and `media-figures`, with `cacheLife('hours')`.
 
-| Function | Returns |
-|---|---|
-| `getSnapshotInfo(snapshotId)` | `{ versionLabel, isDemo, includesUnverified, generatedAt, counts }` |
-| `listTraditions(snapshotId)` | `TraditionSummary[]` (by slug; `conceptCount`) |
-| `getTradition(snapshotId, slug)` | `TraditionDetail \| null`: GI record with resolved sources, `overviewConcept`, `conceptsByType` |
-| `getConcept(snapshotId, keyOrSlugOrId)` | `ConceptDetail \| null`: claims with `evidence: Citation[]`, distinct `sources`, `evidenceSummary` (by provenance kind and reliability), `compares`, `tradition` |
-| `getProcessChain(snapshotId, traditionSlug)` | `ProcessChain \| null`: `steps` (process_stage concepts in PRECEDES ordinal order), `links`, `continuous`, `otherSequences` (e.g. historical chronologies), `unorderedLinks` (marked loops) |
-| `getRelatedConcepts(snapshotId, keyOrSlugOrId)` | `RelatedConceptGroups \| null`: `[{ semantics, relations: RelatedConcept[] }]` in RELATIONSHIP_SEMANTICS order; each relation has `direction` (`outgoing`/`incoming`/`undirected`), a direction-aware `label`, `explanation`, `conditions`, `evidence` |
-| `getComparisons(snapshotId, { traditionSlug? })` | `ComparisonView[]`: comparison concept, compared concepts, claims, SIMILAR_TO / CONTRASTS_WITH links |
-| `getConceptRefs(snapshotId, ids)` | `ConceptRef[]` (search hits, manifest elements, telemetry) |
-
-- There is no learner search: the study setting `searchEnabled` was removed with DR-112 because
-  neither door offers a search. `searchSnapshotConcepts` in the snapshot store remains for the
-  content pipeline tests.
-- Not-found keys return `null` (call `notFound()`); an unreadable snapshot throws
-  `SnapshotNotReadableError`.
-- Nothing in the read model writes or invents text: every string is from the snapshot. When
-  `ctx.unverifiedContent` (or `info.includesUnverified`) is true, pages must label the content as
-  not yet verified by a curator.
-- DB-level helpers (not cached, usable from scripts/tests): `loadSnapshotPayload`,
-  `searchSnapshotConcepts` in `src/server/knowledge/snapshot-store.ts`. A review snapshot is rebuilt by `npm run content:import` or by Rebuild review snapshot on CMS > Dataset versions (DR-114).
+- The page-by-page read model of the first 2D pathway (concepts, chains, comparisons, search) was
+  removed with it. `createKnowledgeView` in `src/features/knowledge/read/view.ts` builds the view a
+  snapshot is read through; types are client-safe.
+- `loadSnapshotPayload` in `src/server/knowledge/snapshot-store.ts` reads a snapshot outside the
+  cache, for scripts and tests; an unreadable snapshot throws `SnapshotNotReadableError`.
+- Nothing here writes or invents text: every string is from the snapshot. A review snapshot is
+  rebuilt by `npm run content:import` or from **CMS → Releases → Advanced** (DR-114).
 
 ## 3. Spatial manifests
 
@@ -241,8 +212,6 @@ sequenceDiagram
   database; the client never sends them). A present-but-invalid participant cookie is refused, never
   downgraded. Staff → preview; demo cookie → demo. Demo/preview batches are validated and
   acknowledged with `persisted: false, nonExperimental: true`; nothing is stored (no study session).
-  A participant's practice batch (sessionId = `practiceTelemetrySessionId(studySessionId)`) is
-  acknowledged the same way with `practice: true`: practice never reaches the research tables.
 - Idempotency: `telemetry_batches.idempotency_key` (replay → stored outcome, `replayed: true`) and
   `telemetry_events.event_id` (already stored → `duplicates`).
 - Quarantine (`telemetry_quarantine.reason`): `schema: …`, `session_mismatch: …`,
@@ -261,26 +230,20 @@ sequenceDiagram
 ### 4b. Client — `src/features/telemetry/client` (client-safe)
 
 ```tsx
-// server component, inside <Suspense>
-const ctx = await getLearningContext("immersive");
-return (
-  <TelemetryProvider config={{ sessionId: ctx.telemetrySessionId, contentVersion: ctx.contentVersion, appBuild: ctx.appBuild, mode: ctx.mode }}>
-    <Museum manifestId={ctx.manifestId} />
-  </TelemetryProvider>
-);
-
-// client component
+// client component under <TelemetryProvider>
 const t = useTelemetry();                    // throws outside a provider (by design)
-t.roomEntered({ roomOrPageId: room.id, metadata: { via: "portal", fromId: prev.id } });
-t.exhibitSelected({ conceptId, target: element.id });
-t.relationshipFollowed({ metadata: { relationshipId, relationshipTypeCode: "PRECEDES", direction: "forward" } });
-t.conceptEncountered({ conceptId, metadata: { mode: "opened" } });
-t.track("knowledge_layer_selected", { metadata: { layer: "science" } }); // generic form
+t.stageEntered({ metadata: { traditionKey, stageKey, stageNumber, visitCount, backStep } });
+t.track("source_opened", { metadata: { traditionKey, stageKey, stageNumber } }); // generic form
 t.stats;                                     // { enqueued, acked, pending, dropped, invalid, retries, gaps, ... }
 ```
 
-- One camelCase helper per event type in `EVENT_TYPE_REGISTRY` (33 codes: EVT-01..EVT-14, lifecycle,
-  time accounting and citations), EXCEPT the six interval events, which only `tracker.timing`
+- The doors do not call the tracker themselves. `LearningSessionFrame` binds it to
+  `src/features/study/learning-progress.ts`, whose functions send `stage_entered`, `stage_left`,
+  `source_opened`, `guidance_cue_used` and, in Door 2, `object_dwell`, `path_sampled`,
+  `viewpoint_changed`, `wrong_turn`, `movement_summary` and `webgl_context_lost`. Entering a stop
+  is first recorded by `POST /api/study/learning-progress`, which refuses a stop ahead of the route.
+- One camelCase helper per event type in `EVENT_TYPE_REGISTRY` (42 codes: EVT-01..EVT-14, stops and
+  movement, lifecycle, time accounting and citations), EXCEPT the six interval events, which only `tracker.timing`
   emits (§4c); the public `track` refuses them. Metadata keys are typed from
   `EVENT_METADATA_SCHEMAS`: a wrong key is a compile error. Never put free text in metadata.
 - `createTelemetryTracker(options)` is the framework-free core (`TelemetryTrackerOptions`:
@@ -313,32 +276,22 @@ t.stats;                                     // { enqueued, acked, pending, drop
 - Each batch carries `schemaVersion` (`TELEMETRY_SCHEMA_VERSION`), `appBuild`, `contentVersion`
   (must equal the session snapshot label, or the database rejects the events), `clientSentAt`.
 
-### 4c. Time accounting: content exposure vs navigation (both conditions, same rules)
+### 4c. Time accounting: viewing vs walking (both conditions, same rules)
 
 Lead requirement: equal exposure; navigation kept distinct and timed separately from outcomes
 (design record: `docs/research/design-process/modules/condition-equivalence.md`).
 
-| Interval | 2D | 3D | Hook |
-|---|---|---|---|
-| Content exposure | the concept's KnowledgeSheet is open (the concept page is shown) and neither Contents nor Search covers it, wherever the sheet is scrolled | the concept's KnowledgeSheet is open (the information panel) and the full Plan does not cover it, wherever the panel is scrolled | `useSheetTiming({ state: { sheetOpen, overlayOpen }, … })`, the ONE rule of both conditions (DR-050; `sheet-timing.ts`, built on `useContentExposure`) |
-| Navigation | every other moment: menus, catalogue, tradition and category pages, the comparisons list, search results, and Contents or Search over a concept | every other moment: walking with no panel open, and the full Plan over a panel | `useSheetTiming` (navigation side) and `useNavigationPhase(surface, { active?, context? })` on pages with no concept |
-| Pause | tab hidden, window blurred (automatic) or a non-content modal open | same | `usePauseWhile(open)` for settings/help/confirm dialogs |
+| Measure | Door 1 | Door 2 |
+|---|---|---|
+| Time at a stop | `stage_left.metadata.activeMs`, pauses excluded | the same |
+| Walking | none: pages turn without a walking interval | `movement_summary.metadata.walkingMs` |
+| Pause | tab hidden or window blurred (`timing_paused`, `timing_resumed`) | the same |
 
-```tsx
-// 2D concept page (client component under <TelemetryProvider>): the shared rule (DR-050)
-useSheetTiming({ state: { sheetOpen: true, overlayOpen: contentsOrSearchOpen }, conceptId: concept.id, layer: "overview", navigationSurface: "menu" });
-// 2D catalogue / menu
-useNavigationPhase("catalogue");
-// 3D: the shared rule (DR-050): exposure while the panel is open and the full Plan does not cover it
-useSheetTiming({ enabled: exploring, state: { sheetOpen: !!panel, overlayOpen: planOpen }, conceptId: panel?.conceptId ?? null, layer: panel?.layer ?? "overview", navigationSurface: planOpen ? "map" : "walk" });
-// a help dialog that hides the content
-usePauseWhile(helpOpen);
-```
+The tracker also has a time accountant, `tracker.timing`, for exposure and navigation intervals.
+The doors open none of its intervals today; the tracker drives its pauses. Its rules:
 
-- `layer`: `overview | artisan | process | science | comparison | citation` (`EXPOSURE_LAYERS`;
-  both conditions take it from `exposureLayerOf(concept.type)` in `src/features/learning/labels.ts`;
-  `citation` is reserved, no client emits it); `surface`:
-  `walk | menu | catalogue | map | search`.
+- `layer`: `overview | artisan | process | science | comparison | citation` (`EXPOSURE_LAYERS`);
+  `surface`: `walk | menu | catalogue | map | search`.
 - One interval at a time (`tracker.timing`, src/features/telemetry/client/timing.ts): opening one
   closes the other at the same `performance.now()` instant; idle = neither. Events:
   `exposure_started/ended` (conceptId, layer), `navigation_started/ended`; end events carry
@@ -347,8 +300,8 @@ usePauseWhile(helpOpen);
   `timing_resumed` (`pausedMs`, `causes`) log every pause. `tracker.timing.totals()` returns
   `elapsed = exposure + navigation + paused + idle` exactly (debug UI).
 - Exit: events are queued synchronously; pagehide closes the open interval (`exit`), then the
-  whole queue is beaconed (no loss). When the budget ends, call `tracker.timing.end("budget_ended")`.
-- Opening a citation is part of the content: it does NOT pause or end exposure.
+  whole queue is beaconed (no loss).
+- Opening a source is part of the content: it does not pause or end the time at a stop.
 
 The time accountant (`timing.ts`) holds at most one open interval, and its pause state runs
 alongside it:
@@ -371,25 +324,14 @@ stateDiagram-v2
   }
 ```
 
-### 4d. Citations: `CitationDisclosure` (src/components/citations)
+### 4d. Sources and citations
 
-```tsx
-{concept.claims.map((claim) => (
-  <li key={claim.id}>
-    {claim.text}
-    {claim.evidence.map((c) => <CitationDisclosure key={c.id} citation={c} conceptId={concept.id} claimIndex={claim.position} />)}
-  </li>
-))}
-```
-
-Same component in the 2D page and the 3D information panel. Collapsed by default; native button
-(Enter/Space; Escape closes and returns focus); inline, non-modal, never blocks content. Expanded:
-title, author, publisher, year, locator, kind, reliability, accessed date, link, and the verbatim
-quote (attached to a citation only when its claim cites exactly one source). The button shows
-`Citation.label` ("Author Year", else "Publisher Year", else the shortened title, from
-`sourceDisplayLabel` in the read view), never the uuid. Logs `citation_opened` /
-`citation_closed` (conceptId, `metadata.sourceId`, `metadata.claimIndex`, `openMs`) when a
-provider is present (`useOptionalTelemetry`).
+In both doors the sources behind a stop's caption open in place, from the same template record, and
+opening them logs `source_opened` with the stop. The CMS and the other knowledge views use
+`CitedClaim` (`src/components/citations`): a claim followed by numbered markers, each a native
+button that opens its record inline (Escape closes it and returns focus), never blocking the
+content. It logs `citation_opened` and `citation_closed` (conceptId, `metadata.sourceId`,
+`metadata.claimIndex`, `openMs`) when a telemetry provider is present (`useOptionalTelemetry`).
 
 ### 4e. Learning time budget
 
@@ -405,12 +347,12 @@ provider is present (`useOptionalTelemetry`).
 - Read: the doors receive only `guidance.time.limitMinutes` for Help; the cap warning and the end
   are driven by `learning_ends_at` through `LearningSessionFrame`.
 
-### 4f. Derived timing metrics (v1)
+### 4f. Derived timing metrics (v2)
 
 `computeTimingMetrics(events)` and `TIMING_METRIC_DEFINITIONS` (src/features/telemetry/metrics.ts):
-`time.exposure_total_ms`, `time.exposure_by_layer_ms`, `time.navigation_ms`,
-`time.navigation_share`, `time.pause_ms`, `citation.openings`, version `1`, written to
-`derived_metrics` only. `derived_scores` refuses such names (`derived_scores_no_timing_ck`) and
+`time.exposure_total_ms`, `time.navigation_ms`, `time.navigation_share`, `time.pause_ms`,
+`citation.openings`, version `2`, computed from the stop, movement and pause events above and
+written to `derived_metrics` only. `derived_scores` refuses such names (`derived_scores_no_timing_ck`) and
 a test checks that no assessment/outcome table has a timing column. Unterminated intervals are
 excluded and counted, never estimated.
 
@@ -543,15 +485,13 @@ flowchart LR
 ## 6. Dev bootstrap
 
 `npm run dev:bootstrap`: `docker compose up -d --wait`, migrate main and test databases, seed
-reference + demo data, import content, store the review snapshot, compile manifests for
-ajrakh + sanganeri + machilipatnam-kalamkari (together, and each alone), and create/update the
-draft demo study `demo-review-walkthrough` (is_demo, `config.nonExperimental`) pinned
-to the review snapshot and the combined manifest. Idempotent; prints row counts.
+reference + demo data, import content, accept the files' verified records when `--verify-as <staff
+email>` is given, store the review snapshot, and create or update the draft demo study
+`demo-review-walkthrough` (is_demo, `config.nonExperimental`) pinned to that snapshot, with no
+manifest. Idempotent; prints row counts.
 
-## 7. Known limits for later waves
+## 7. Known limits
 
-- No real study can run yet: that needs curator-verified content in a published `release`
-  snapshot (CMS wave). Until then study mode is exercised with test fixtures (see
-  `tests/integration/telemetry-ingest.test.ts`).
-- Media in the knowledge snapshot (`assetIds`) stays empty until licence-reviewed `assets` exist.
+- A real study needs curator-verified content in a published `release` snapshot
+  (CMS → Releases) and the consent texts ([RUNBOOK](../deploy/RUNBOOK.md) 6.5).
 - The telemetry rate limiter and the read-model view memo are per process.

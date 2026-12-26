@@ -5,12 +5,12 @@
 
 # <img src="../readme-kit/assets/icons/layers.svg" width="32" align="top" alt="">&nbsp; Foundation: structure, permission model, participant sessions
 
-Status: current as of 2026-10-14. Companion to `docs/decisions/0001-stack-and-foundation.md`
+Companion to `docs/decisions/0001-stack-and-foundation.md`
 (stack, versions) and `docs/architecture/knowledge-schema.md` (data model).
 
 ## 1. Structure
 
-One Next.js 16 App Router application (modular monolith) over one PostgreSQL 18 database.
+One Next.js 16 App Router application (modular monolith) over one PostgreSQL database (18 locally and in CI; 17 is accepted too).
 
 How a request passes through the parts listed in the table:
 
@@ -49,17 +49,17 @@ flowchart TD
 
 | Area | Location | Notes |
 |---|---|---|
-| Public pages | `src/app/(public)/` | `/`, `/about`, `/privacy`, `/accessibility`, `/explore` (public demo entry), `/sign-in`, `/sign-out`, `/forbidden` |
+| Public pages | `src/app/(public)/` | `/`, `/about`, `/privacy`, `/accessibility`, `/explore` (public demo entry), `/invite`, `/sign-in`, `/sign-out`, `/awaiting-access`, `/forbidden`, `/about/colophon` |
 | Learning conditions | `src/app/(learning)/learn/{2d,immersive}/` | The two experimental conditions. Guarded per page |
-| Study flow | `src/app/(study)/study/` | `/study`, `/study/consent`, `/study/complete` are open; `(session)/*` steps (pre-test, task, post-test, questionnaire, reconstruction, session) need a participant session |
-| CMS | `src/app/(cms)/cms/` | Content, graph, sources, media, review queue, dataset versions, spatial compiler |
-| Research console | `src/app/(research)/research/` | Studies, participants, sessions, assessments, scoring, analytics, exports, parity |
-| Admin | `src/app/(admin)/admin/` | People, invite codes, settings, roles, audit |
+| Study flow | `src/app/(study)/study/` | `/study`, `/study/consent`, `/study/return`, `/study/complete` are open; `/study/withdraw` and the `(session)/*` steps (questionnaires, pre-test, device check, task, post-test, transfer, reconstruction, layout sketch, delayed test, session) need a participant session |
+| CMS | `src/app/(cms)/cms/` | Concepts, traditions, relations, sources, media, review queue, releases (`/cms/datasets`) |
+| Research console | `src/app/(research)/research/` | Studies, participants, sessions, pathways, assessments, scoring, dashboard, analytics, exports, parity |
+| Admin | `src/app/(admin)/admin/` | People, participants, invite codes, settings, roles, audit |
 | Auth API | `src/app/api/auth/[...all]/route.ts` | Better Auth handler (`/api/auth/ok` is its health check) |
 | Proxy | `src/proxy.ts` | Next 16 name for middleware. The site's invite gate, otherwise cheap cookie-presence redirects only |
 | Shells and gates | `src/components/shell/` | Layout shells, `gates.tsx` (server-side access gates) |
-| Feature modules | `src/features/*/contracts.ts` | Zod contracts per domain (knowledge, spatial, study, telemetry, cms, media, research) |
-| Server code | `src/server/{auth,db}` | `getDb()` in `src/server/db/client.ts`; env via `serverEnv()` in `src/lib/env.ts` |
+| Feature modules | `src/features/*/contracts.ts` | Zod contracts per domain (knowledge, study, assessment, telemetry, cms, media, research) |
+| Server code | `src/server/` | auth, db, learning, study, telemetry, knowledge, content, cms, research, access, admin; `getDb()` in `src/server/db/client.ts`; env via `serverEnv()` in `src/lib/env.ts` |
 | Permissions | `src/lib/permissions/` | Role catalogue, permission list, matrix, `can`, console route table |
 | Schema | `db/schema/*.ts` | 65 tables: auth (7), knowledge (12), publishing (2), media (5), spatial (5), study (11), assessment (12), telemetry (7), release (2), access (1), audit (1) |
 | Migrations | `db/migrations/0000..0031` | Extensions, helper functions, tables (drizzle-kit), integrity triggers, then later changes |
@@ -116,7 +116,7 @@ erDiagram
 
 ## 2. Permission model
 
-Single source of truth: `src/lib/permissions/matrix.ts` (9 roles x 33 permissions). Every
+Single source of truth: `src/lib/permissions/matrix.ts` (7 roles x 32 permissions). Every
 cell is asserted in `tests/unit/permissions.test.ts` against an independently written table.
 
 Roles (`src/lib/permissions/roles.ts`):
@@ -210,7 +210,9 @@ signed cookie:
 - Issuing: `issueParticipantSessionCookie()` (`src/server/auth/participant-session.ts`), called
   by the study Server Actions (`src/server/study/actions.ts`) once consent has opened the
   `study_sessions` row, before any condition is drawn (`cond` is `null`); `/study/allocate`
-  signs a new cookie with the condition once `allocateSession` has drawn it.
+  signs a new cookie with the condition once `allocateSession` has drawn it. When the study reassigns
+  on a WebGL failure and the device check found no usable renderer, an immersive draw is moved to 2D
+  there, and the cookie carries the new 2D session (`applyDeviceCheckBeforeWalkthrough`, DR-141).
 
 The cookie alone is never trusted. Every check also asks the database through the
 `StudySessionLookup` port (`study-session-port.ts`), whose default implementation

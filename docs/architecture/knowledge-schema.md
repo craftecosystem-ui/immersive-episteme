@@ -5,12 +5,12 @@
 
 # <img src="../readme-kit/assets/icons/database.svg" width="32" align="top" alt="">&nbsp; Knowledge and research data schema
 
-- **Status:** implemented (migrations `0000`–`0003`)
+- **Status:** implemented (migrations `0000`–`0031`)
 - **Code:** `db/schema/*.ts` (Drizzle), `db/migrations/*.sql`, `src/features/*/contracts.ts` (Zod),
   `src/lib/validation/{enums,primitives}.ts`
 - **Tests:** `tests/integration/schema-*.test.ts`
 
-One PostgreSQL 18 database holds the typed craft-knowledge graph, publishing, media, spatial
+One PostgreSQL database (18, or 17) holds the typed craft-knowledge graph, publishing, media, spatial
 compilation, studies, assessments, telemetry and audit. Both learning conditions read the same
 published snapshot, so content parity follows from the data model rather than from discipline.
 
@@ -18,7 +18,7 @@ published snapshot, so content parity follows from the data model rather than fr
 
 | Topic | Rule |
 |---|---|
-| Keys | `uuid` primary keys defaulting to PostgreSQL 18 `uuidv7()` (time-ordered). Reference tables use natural codes (`knowledge_categories.code`, `relationship_types.code`, `event_types.code`). |
+| Keys | `uuid` primary keys defaulting to `uuidv7()` (time-ordered; built into PostgreSQL 18, defined by migration `0000` on 17). Reference tables use natural codes (`knowledge_categories.code`, `relationship_types.code`, `event_types.code`). |
 | Names | snake_case columns (Drizzle `casing: "snake_case"`); TypeScript keys are camelCase. |
 | Time | `timestamptz` everywhere. |
 | Vocabularies | Postgres enums built from the const tuples in `src/lib/validation/enums.ts`, which Zod contracts reuse. Changing a value needs a migration. |
@@ -31,10 +31,11 @@ published snapshot, so content parity follows from the data model rather than fr
 
 | File | Kind | Content |
 |---|---|---|
-| `0000_enable_extensions` | custom | `pg_trgm`, `vector`, `pgcrypto` |
+| `0000_enable_extensions` | custom | `pg_trgm`, `vector`, `pgcrypto`, and `uuidv7()` where the server lacks it |
 | `0001_helper_functions` | custom | `ie_jsonb_sha256`, `ie_concept_search_vector` (IMMUTABLE, needed by generated columns), `ie_raise` |
 | `0002_domain_tables` | drizzle-kit | every table, enum, FK, unique, check and index |
 | `0003_integrity_triggers` | custom | the invariants listed below |
+| `0004` to `0031` | both | later changes, in the order of `db/migrations/meta/_journal.json` |
 
 `npm run db:generate` after editing `db/schema/*.ts`. Custom SQL goes in a file created by
 `npx drizzle-kit generate --custom --name <name>`. `db/schema/auth.ts` (Better Auth) is part of
@@ -216,8 +217,8 @@ erDiagram
 | ASSOCIATED_WITH (not in FORMAT v1) | associative | **no** | yes | no |
 
   Every type `requires_evidence`. PRECEDES allows cycles because the curated Dabu process has a
-  real repeat loop (the "repeat cycles" stage returns to resist printing), so the spatial
-  compiler must handle sequence loops. Researchers can add types to the registry without a
+  real repeat loop (the "repeat cycles" stage returns to resist printing), so
+  readers of a sequence must handle loops. Researchers can add types to the registry without a
   migration.
 - **Content packages** record which interchange file (or CMS collection) a row came from. They
   scope file-local source ids (`sources.local_key`, unique per package) so re-imports are
@@ -741,7 +742,7 @@ knowledge. Real rows can never start with `demo`. The rule is enforced three way
    a non-demo study can never reference a demo snapshot, manifest or release, nor include a demo
    assessment; `is_demo` of studies and snapshots can never change.
 
-## Database-enforced invariants (migration 0003)
+## Database-enforced invariants (migration 0003 and later)
 
 | Area | Rule |
 |---|---|
@@ -749,7 +750,7 @@ knowledge. Real rows can never start with `demo`. The rule is enforced three way
 | Relationships | Ordinals only on ordered types; one row per unordered pair for undirected types; acyclic types stay acyclic; no self-loops; no duplicate typed edge. |
 | Snapshots | A published snapshot rejects every UPDATE and DELETE; its items reject INSERT, UPDATE and DELETE. Publishing sets `published_at` and `item_count`. Unverified content is admitted only when `includes_unverified` is set; real snapshots need a publisher. A release's study photographs are frozen in `snapshot_figures` (migration 0019, DR-037): rows are added only while the release is a draft, for its own concepts and accepted real images with the recorded file, and are never changed or deleted after publication. |
 | Spatial | Frozen rule sets and their overrides are immutable. A manifest is published only from a frozen rule set and a published snapshot, and then only `published → superseded` is allowed; its element index is frozen. |
-| Studies | Activation needs a published snapshot, two or more conditions, a published manifest when there is a 3D condition, explicit `allow_unverified_content` for a snapshot with unverified content, and (non-demo) locked assessments. After activation the protocol (snapshot with its frozen figures, manifest, release, design, config, protocol version, conditions, battery) is frozen; a closed study cannot reopen. |
+| Studies | Activation needs a published snapshot, two or more conditions, explicit `allow_unverified_content` for a snapshot with unverified content, and (non-demo) locked assessments. After activation the protocol (snapshot with its frozen figures, manifest, release, design, config, protocol version, conditions, battery) is frozen; a closed study cannot reopen. |
 | Sessions | Created only in active studies; inherit and must equal the study snapshot and manifest; identity and version stamps are immutable; the allocation period must match. |
 | Append-only | `verification_records`, `consent_records`, `allocations`, `parity_reports`, `audit_log` (also no TRUNCATE). |
 | Telemetry | Raw events are never updated; DELETE only with `app.telemetry_purge_reason` set (retention or withdrawal); no TRUNCATE; the event type's scope must match the condition interface; the snapshot is inherited from the session. |
@@ -829,7 +830,7 @@ key, others by id or code) so two builds of the same content produce the same it
 
 ## Demo dataset (`npm run db:seed`)
 
-`db/seeds/reference.ts` upserts the 14 categories, 15 relationship types and 25 event types
+`db/seeds/reference.ts` upserts the 14 categories, 15 relationship types and 42 event types
 (vocabulary, not demo data). `db/seeds/demo.ts` adds, once:
 
 - five demo packages, "Demo tradition A/B/C" plus shared science and comparisons, each with one
@@ -841,8 +842,8 @@ key, others by id or code) so two builds of the same content produce the same it
 - a published demo snapshot `demo-snapshot-v1` (`includes_unverified`, 218 items);
 - a five-instrument demo battery (pretest, reconstruction, posttest, transfer, questionnaire,
   all drafts with placeholder items, none flagged as validated), a draft demo reference map, and
-  a **draft** demo study `demo-study` with a 2D and a 3D condition. It stays in draft until a
-  demo spatial manifest exists, because activation freezes the manifest.
+  a **draft** demo study `demo-study` with a 2D and a 3D condition. `npm run study:seed-demo`
+  makes an active one.
 
 ## Open questions that affect this schema
 

@@ -5,6 +5,8 @@
 
 # <img src="../readme-kit/assets/icons/gauge.svg" width="32" align="top" alt="">&nbsp; Immersive rendering quality: acceptance specification
 
+> **Written for the first museum (2026-10-14).** Door 2 is now the walk in `src/features/walkthrough`, whose rules and budgets are in [DESIGN.md](../../DESIGN.md) sections 8, 10 and 13. Where it differs from the text below: one quality level for every machine, with only the render scale changing, at rest as in motion; a 55° field of view; 4x MSAA in a half-float target with a small bloom, a filmic curve and a light vignette; a frame drawn on every animation frame; JPEG and PNG textures, no KTX2; yards streamed from the stage template, no compiled manifest.
+
 Status: binding for every `/learn/immersive` build. Owner: tech lead. Added 2026-10-14
 at the project lead's request: "no rendering issues, flickering, distorted and unnatural
 lighting, lagging".
@@ -345,7 +347,7 @@ Archive: the session scratchpad `rendering-cites/`, one file per source as named
 
 | Key | Source | Archive file |
 |---|---|---|
-| three | three.js 0.186.1 source, `node_modules/three` (version pinned in `package.json`); file and line given inline | (local package) |
+| three | three.js 0.186.1 source, `node_modules/three` as installed when this was written (now 0.188.0); file and line given inline | (local package) |
 | Courrèges | Courrèges, A. (2015). "GTA V - Graphics Study". https://www.adriancourreges.com/blog/2015/11/02/gta-v-graphics-study/ | `courreges2015.html` / `.txt` |
 | Epic-GPULM | Epic Games. "GPU Lightmass Global Illumination in Unreal Engine". UE 5.8 docs. https://dev.epicgames.com/documentation/en-us/unreal-engine/gpu-lightmass-global-illumination-in-unreal-engine | `epic-gpulightmass.html` / `.txt` |
 | Epic-TSR | Epic Games. "Temporal Super Resolution in Unreal Engine". UE 5.8 docs. https://dev.epicgames.com/documentation/en-us/unreal-engine/temporal-super-resolution-in-unreal-engine | `epic-tsr.html` / `.txt` |
@@ -366,7 +368,7 @@ Archive: the session scratchpad `rendering-cites/`, one file per source as named
 | MDN-VIS | MDN. "Document: visibilitychange event". https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event | `mdn-visibilitychange.html` / `.txt` |
 | MDN-MEM | MDN. "Navigator: deviceMemory property". https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory | `mdn-devicememory.html` / `.txt` |
 | MDN-PRM | MDN. "prefers-reduced-motion". https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion | `mdn-reduced-motion.html` / `.txt` |
-| R3F-PERF | pmndrs. React Three Fiber docs, "Scaling performance", tag v9.8.1 (the installed version). https://github.com/pmndrs/react-three-fiber/blob/v9.8.1/docs/advanced/scaling-performance.mdx | `r3f-scaling-performance-v9.8.1.mdx` |
+| R3F-PERF | pmndrs. React Three Fiber docs, "Scaling performance", tag v9.8.1 (since removed). https://github.com/pmndrs/react-three-fiber/blob/v9.8.1/docs/advanced/scaling-performance.mdx | `r3f-scaling-performance-v9.8.1.mdx` |
 | R3F-PIT | pmndrs. React Three Fiber docs, "Performance pitfalls", tag v9.8.1. https://github.com/pmndrs/react-three-fiber/blob/v9.8.1/docs/advanced/pitfalls.mdx | `r3f-pitfalls-v9.8.1.mdx` |
 
 Not archived: the Khronos OpenGL wiki pages "Depth Buffer Precision" and "Transparency

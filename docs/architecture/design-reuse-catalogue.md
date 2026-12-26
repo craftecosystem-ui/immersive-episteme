@@ -5,9 +5,11 @@
 
 # <img src="../readme-kit/assets/icons/box.svg" width="32" align="top" alt="">&nbsp; Design reuse catalogue: what Immersive Episteme takes from `virtual-walkthrough`
 
+> **Kept as history.** This is the proposal for the first museum, removed in DR-076. The interface and Door 2 follow [DESIGN.md](../../DESIGN.md) (DR-119); the paths under `components/` and `three/` proposed below do not exist.
+
 Status: proposal, 2026-10-14. Owner: tech lead.
 
-**Scope rule.** `D:/Work/IIT-KGP/virtual-walkthrough` is a separate project, a hand-block-printing virtual museum (Next.js 16 + R3F). We do not extend it, fork it or inherit its architecture. It is a read-only reference. This document lists the design components (tokens, typography, UI primitives, 3D building blocks, materials and lighting, a11y patterns and small utilities) that fit Immersive Episteme and can be copied or re-implemented here.
+**Scope rule.** `virtual-walkthrough` is a separate project, a hand-block-printing virtual museum (Next.js 16 + R3F). We do not extend it, fork it or inherit its architecture. It is a read-only reference. This document lists the design components (tokens, typography, UI primitives, 3D building blocks, materials and lighting, a11y patterns and small utilities) that fit Immersive Episteme and can be copied or re-implemented here.
 
 Unless stated otherwise, all source paths are relative to the reference repo root. The 3D paths are relative to `src/museum/`. The reference was not modified.
 

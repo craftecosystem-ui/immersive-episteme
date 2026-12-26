@@ -16,8 +16,9 @@
 The validator checks the curated interchange files in `content/` (FORMAT v1) as one graph.
 The snapshot builder turns them into a knowledge bundle v1 (`knowledgeBundleSchema`, the
 `content_snapshots.payload` contract). Neither one ever writes to `content/`, and neither
-ever changes a verification state. Interchange content arrives as `under_review` or
-`needs_evidence` and stays that way. Only a curator, through the CMS, can verify it.
+ever changes a verification state. An item a file marks `verified` passed a source
+check; it is still imported as `under_review`, and only a named curator accepts it, in the CMS or
+through `scripts/content/verify-concepts.ts`.
 
 ## Pipeline
 
@@ -204,7 +205,7 @@ relationships leaves the bundle unchanged (tested).
 | `items[].itemSha256` | sha256 of `canonicalJson(entity)`. Same rows and hashing as `snapshotItemsFor` in `db/seeds/demo.ts` |
 
 `canonicalJson` sorts keys by UTF-16 code unit order, writes compact JSON and drops
-`undefined`. It is the same function as `db/seeds/_util.ts`. Hashing goes through the
+`undefined`. `db/seeds/demo.ts` imports the same function. Hashing goes through the
 synchronous `Sha256Hasher` interface. The `node:crypto` implementation is in `hash-node.ts`;
 a Web Crypto implementation would need an async variant.
 
