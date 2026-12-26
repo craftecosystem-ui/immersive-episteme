@@ -128,7 +128,7 @@ number below cites the test, command or file that produced it.
   (migration 0014, one notification per statement and study); one LISTEN connection per server
   process fans it out to the open SSE streams (`/api/research/dashboard/stream`, permission
   `analytics.view` on connect, heartbeat 25 s, closed on client abort); the page schedules one
-  `router.refresh()` 750 ms later (bursts coalesce, at most one refresh per 750 ms). On
+  `router.refresh()` 250 ms later (bursts coalesce; it was 750 ms when the times below were measured). On
   (re)connect the stream sends the current fingerprint and the page refreshes if it differs.
   The stream is closed while the tab is hidden. If the stream fails three times without an
   event, the page polls the fingerprint every 30 s instead.

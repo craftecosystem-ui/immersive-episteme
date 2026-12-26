@@ -17,7 +17,7 @@ below. Every number cites the test, command or file that produced it.
   rate, cross-domain transitions, science-layer engagement, path entropy and sequence patterns."
   and "A particularly interesting analysis would compare a participant's navigation structure
   with the concept map produced after learning."
-- Master prompt (`D:/Work/IIT-KGP/Prompt/Master_Prompt.md`) §11: "Establish a content-parity
+- Master prompt (`Prompt/Master_Prompt.md`) §11: "Establish a content-parity
   mechanism or validation report to check equivalent content exposure." §10.3: "Do not equate
   frequent interaction, longer dwell time, or more visited exhibits with better learning without
   supporting evidence." §10.4: "Include a way to verify that exported records can be joined by

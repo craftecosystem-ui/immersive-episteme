@@ -5,6 +5,8 @@
 
 # <img src="../../../readme-kit/assets/icons/box.svg" width="32" align="top" alt="">&nbsp; Module record: the immersive 3D museum (condition B)
 
+> **Kept as history.** The first 3D museum recorded here was removed (DR-076). Door 2 is now the walk in `src/features/walkthrough` ([DESIGN.md](../../../../DESIGN.md) section 8).
+
 Implements CN-10, CN-11 and CN-12 for the 3D condition, the rendering-quality specification
 (`docs/architecture/immersive-rendering-quality.md`, DR-012 to DR-014) and the equivalence rules
 of DR-015. Measured rendering results are in `docs/architecture/immersive-rendering-results.md`.

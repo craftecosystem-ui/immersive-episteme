@@ -7,7 +7,7 @@
 
 - **Status:** engineering draft for researcher review. None of the defaults below is a study decision.
 - **Code:** `src/features/assessment/scoring/` (pure TypeScript). **Tests:** `tests/unit/assessment-scoring/`.
-- **Pipeline version:** `cmap-scoring@1.0.0` (`SCORING_PIPELINE_VERSION`).
+- **Pipeline version:** `cmap-scoring@1.1.0` (`SCORING_PIPELINE_VERSION`).
 - **Related:** requirements digest §7 (AS-01..07), §12 open questions Q-R4, Q-R17 and Q-R18.
 
 Reconstructing the relational concept map is the study's primary outcome. This document says

@@ -5,6 +5,8 @@
 
 # <img src="../readme-kit/assets/icons/archive.svg" width="32" align="top" alt="">&nbsp; Content dataset: six block-printing traditions
 
+> **Counts and states below are of 2026-10-14.** Since then every concept in the files has passed the source check and is marked `verified` (DR-120, DR-122, DR-126); today the eight files hold 442 concepts and 698 relationships.
+
 Status: draft for researcher review, 2026-10-14. Nothing in the dataset is `verified`.
 Files: `content/traditions/<slug>/tradition.json` (6), `content/shared/craft-science.json`,
 `content/comparisons.json`. Format: `content/FORMAT.md`. Fact-check logs: `content/review/*.md`.
@@ -185,7 +187,7 @@ Keep Dabu as a reserve if the study wants a resist-focused contrast. **Do not pi
 
 ## (f) Media licence status
 
-Checked on 2026-11-08 (DR-124) against each file's Wikimedia Commons page through the Commons API (`imageinfo`, `extmetadata`: `LicenseShortName`, `Artist`, `Credit`); the responses are archived at `D:/Work/IIT-KGP/Paper_1-artifacts/dr-124/media-licences/commons-extmetadata-2026-11-08.json`. Every remaining candidate's recorded licence equals the licence its Commons page states.
+Checked on 2026-11-08 (DR-124) against each file's Wikimedia Commons page through the Commons API (`imageinfo`, `extmetadata`: `LicenseShortName`, `Artist`, `Credit`); the responses are archived at `Paper_1-artifacts/dr-124/media-licences/commons-extmetadata-2026-11-08.json`. Every remaining candidate's recorded licence equals the licence its Commons page states.
 
 - **Ajrakh (3) and Bagh (4):** CC BY-SA 4.0, each "Own work" of the named uploader.
 - **Bagru (3):** two CC0 ("Own work" of Anildiggiwal; the Honolulu Museum of Art sari, "Own work" of Hiart) and one CC BY-SA 4.0 (Raworiya). The broadcaster video "Blockprinting in Bagru – India" (.webm, CC BY 3.0 per Commons, credit "Vimeo: Blockprinting in Bagru - India") was removed from the file: no recorded quote shows the uploader's right to license it.

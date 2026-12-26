@@ -5,6 +5,8 @@
 
 # <img src="../../../readme-kit/assets/icons/book-open.svg" width="32" align="top" alt="">&nbsp; Module record: conventional 2D learning pathway (condition A)
 
+> **Kept as history.** The first 2D pathway recorded here was removed (DR-076). Door 1 is now the course in `src/features/course` ([DESIGN.md](../../../../DESIGN.md) section 7).
+
 Concept-note pathway A ("menus, cards, headings and hyperlinks"; requirements digest §6),
 master spec §7, the parity checklist (MP §11) and DR-015. Engineering reference:
 `docs/architecture/data-and-telemetry-layer.md` §1–§4. Every number below cites the file

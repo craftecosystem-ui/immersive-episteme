@@ -30,12 +30,12 @@ on 2026-10-14.
 | Styling | Tailwind CSS 4.3.5 via `@tailwindcss/postcss`, tw-animate-css 1.5.0 | PostCSS is the path documented in `next/dist/docs` and works for Turbopack and Vitest alike. |
 | Components | shadcn 4.24.1 (`radix-nova` style), radix-ui 1.9.1, lucide-react 1.96.0 | Owned source on accessible Radix primitives. The registry imports `cn` from the `cn` package; imports are rewritten to `@/lib/utils` (clsx 2.1.1 + tailwind-merge 3.7.3) and `cn` is not a dependency. `form` is the classic react-hook-form wrapper (new-york-v4 registry; nova has none) plus the newer `field`. |
 | Validation | Zod 4.6.7 | One schema language for env, API input, content import and assessments. |
-| Client state | TanStack Query 5.108.9, Zustand 5.0.15 | Server cache and local UI/3D state kept separate. |
+| Client state | TanStack Query 5.108.9 | Server cache; local state stays in React. Zustand, chosen at first, is no longer installed. |
 | Database | PostgreSQL 18.7 + pgvector 1.0.0 (`pgvector/pgvector:pg18`); extensions `pg_trgm`, `vector`, `pgcrypto` | One relational store holds the typed knowledge graph (adjacency tables), embeddings, trigram search and append-only telemetry. |
 | ORM | drizzle-orm 0.45.4, drizzle-kit 0.31.11, pg 8.23.1 | SQL-first and typed; generated SQL migrations are reviewed in git and applied by a programmatic migrator. The 1.0 line is still RC. |
 | Auth | better-auth 1.7.32 | Self-hosted, Drizzle adapter, sessions in our Postgres. RBAC is layered in `src/lib/permissions`. |
 | Tests | Vitest 5.1.2 (Vite 8.4.6, @vitejs/plugin-react 6.4.0, jsdom 31.3.0), Testing Library, Playwright 1.66.1 | Two Vitest projects: `dom` (jsdom) and `node` (logic, server, DB integration against `episteme_test`). |
-| Lint | ESLint 10.17.0 + eslint-config-next 16.5.1 | ESLint 10 since DR-068; the bundled plugins that still declare `^9` get it through `overrides`. |
+| Lint | ESLint 10.17.0 + eslint-config-next 16.5.3 | ESLint 10 since DR-068; the bundled plugins that still declare `^9` get it through `overrides`. |
 | Runtime | Node 26 (`.nvmrc`), npm 11 | Current LTS. |
 | CI | GitHub Actions, actions pinned by commit SHA | Typecheck, lint, test (pgvector service container), build, then a Playwright smoke job. |
 

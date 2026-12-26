@@ -5,6 +5,8 @@
 
 # <img src="../../../readme-kit/assets/icons/workflow.svg" width="32" align="top" alt="">&nbsp; Module record: study engine (participant journey)
 
+> **Decisions S19 to S23 predate the current order.** The device check now comes before allocation, and where the study reassigns on a WebGL failure an immersive participant on a software renderer is moved to 2D at allocation (DR-075, DR-141). The diagram below shows the order the code runs.
+
 Engineering location: `src/server/study/` (engine, allocation, answers, config, instruments,
 tokens, request helpers, server actions), `src/components/study/`, participant pages under
 `src/app/(study)/study/`. Tests: `tests/unit/study/` (3 files, 18 tests),

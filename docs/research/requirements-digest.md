@@ -12,11 +12,11 @@ Where a citation and this digest disagree, the source wins.
 
 | Short name | Path | Citation form |
 |---|---|---|
-| **Concept** | `D:/Work/IIT-KGP/Concept/Immersive_Episteme_Paper1_Concept_Note.docx` | by section (§n). The docx has no line numbers |
-| **MP** | `D:/Work/IIT-KGP/Prompt/Master_Prompt.md` | MP:line |
-| **TM** | `D:/Work/IIT-KGP/Technical Requirement/Take_Merged.md` | TM:line |
+| **Concept** | `Concept/Immersive_Episteme_Paper1_Concept_Note.docx` | by section (§n). The docx has no line numbers |
+| **MP** | `Prompt/Master_Prompt.md` | MP:line |
+| **TM** | `Technical Requirement/Take_Merged.md` | TM:line |
 | Drafts | `.../Technical Requirement/Draft/Take.md`, `.../Draft/Alternate_Take.md` | superseded by TM |
-| Papers | `D:/Work/IIT-KGP/Paper To Read/` (10 PDFs) | see §10 |
+| Papers | `Paper To Read/` (10 PDFs) | see §10 |
 
 The documents rank themselves:
 - MP:36: "The concept note is the controlling source for the intellectual purpose of both applications."
@@ -309,7 +309,7 @@ Every selected tradition uses the same template (Concept §6; MP:278–286; TM:6
   - every psychometric scale, gaze tracking, distributed backend.
 - **Decision register required** (MP:58–62, 828): each supplemental feature is marked Adopt, Defer or Reject, with a rationale.
 
-## 10. Literature on file (`D:/Work/IIT-KGP/Paper To Read/`)
+## 10. Literature on file (`Paper To Read/`)
 
 | File | Work |
 |---|---|
