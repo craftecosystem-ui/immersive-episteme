@@ -41,14 +41,15 @@
     ]
   },
   "timeline": {
-    "label": "The platform so far: the foundation on 14 October, both conditions on 15 October, the walk through the yards on 4 November, real studies on 7 November, one tradition per participant on 8 November, deployed on Supabase PostgreSQL 17 in Mumbai on 9 November",
+    "label": "The platform so far: the foundation on 14 October, both conditions on 15 October, the walk through the yards on 4 November, real studies on 7 November, one tradition per participant on 8 November, deployed on Supabase PostgreSQL 17 in Mumbai on 9 November, every dependency on its latest release with Node 26 on 24 December",
     "items": [
       { "date": "14 Oct", "title": "Foundation", "sub": "Schema, roles, six traditions" },
       { "date": "15 Oct", "title": "Both conditions", "sub": "2D pages and a 3D museum" },
       { "date": "4 Nov", "title": "Walking the process", "sub": "Door 2 yards, one template" },
       { "date": "7 Nov", "title": "Real studies", "sub": "Consent, battery, outcomes" },
       { "date": "8 Nov", "title": "One tradition each", "sub": "Balanced by door, roles by task" },
-      { "date": "9 Nov", "title": "Deployed", "sub": "Supabase PG17, Vercel bom1", "now": true }
+      { "date": "9 Nov", "title": "Deployed", "sub": "Supabase PG17, Vercel bom1" },
+      { "date": "24 Dec", "title": "All packages new", "sub": "Node 26, Three.js r188", "now": true }
     ]
   },
   "divider": { "label": "Section divider" },

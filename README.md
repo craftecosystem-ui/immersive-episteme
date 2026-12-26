@@ -111,7 +111,9 @@ flowchart LR
 A participant enters with an invite and a study code, consents to a versioned text whose SHA-256 is stored, and is
 given one tradition, balanced across the study's traditions; a returning participant gets one they have not learned
 yet. The door is drawn only after the blind steps and the device check, by default by permuted blocks within the
-tradition and the pre-test stratum, so nothing before allocation can depend on it. This is the default order in
+tradition and the pre-test stratum, so nothing before allocation can depend on it. Where a study sets
+`webglFailurePolicy` to `reassign`, a participant drawn for Door 2 on a device that renders in software is moved to
+Door 1 at allocation, before the practice opens. This is the default order in
 `src/server/study/config.ts`; a study may leave steps out, and `protocolIssues` refuses any order that breaks these
 rules.
 
@@ -291,14 +293,16 @@ enforce it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/timeline-dark.svg">
-  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="The platform so far: the foundation on 14 October, both conditions on 15 October, the walk through the yards on 4 November, real studies on 7 November, one tradition per participant on 8 November, deployed on Supabase PostgreSQL 17 in Mumbai on 9 November">
+  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="The platform so far: the foundation on 14 October, both conditions on 15 October, the walk through the yards on 4 November, real studies on 7 November, one tradition per participant on 8 November, deployed on Supabase PostgreSQL 17 in Mumbai on 9 November, every dependency on its latest release with Node 26 on 24 December">
 </picture>
 
 The site is at [immersive-episteme.vercel.app](https://immersive-episteme.vercel.app), behind its invite gate. The
-latest deploy runs the functions in Vercel `bom1` (Mumbai) on Supabase PostgreSQL 17 in Mumbai, which the migrations
-and the version check accept since commit `9b23139`. The deployment runbook still describes the two options it was
-written for, Amazon RDS and S3 in Mumbai or Neon and Cloudflare R2 in Singapore, and the data-location check against
-the CXA/ETH/01 ethics protocol that comes before any real participant data.
+functions run in Vercel `bom1` (Mumbai, `vercel.json`) and the media bucket is Amazon S3 in Mumbai. The migrations and
+the version check accept the Supabase PostgreSQL 17 database it was deployed on since commit `cc6a55a`; the preflight
+script knows only Amazon RDS and Neon hosts, which the [deployment runbook](docs/deploy/RUNBOOK.md) explains with the
+data-location check that comes before any real participant data. In December the repository moved to this organisation
+and every dependency moved to its latest release, now on Node.js 26. The repository has no
+deployment workflow: on a push, GitHub runs only the checks above.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/footer-dark.svg">
