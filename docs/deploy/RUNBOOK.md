@@ -123,6 +123,7 @@ Preflight reads the database host in the env file and prints the one Vercel regi
    ```bash
    npx tsx scripts/deploy/preflight.ts --env-file ~/.episteme/production.env
    ```
+   For AWS S3, set `AWS_ACCOUNT_ID` in the shell first, to the account ID the lead gave you: preflight then also checks that the bucket belongs to that account. Without it the row `bucket owner` warns that this was not checked. Do not write the number into the repository.
 2. Read the line `[preflight] this setup needs vercel.json "regions": ["<region>"]`.
 3. Set `vercel.json` to exactly that one value, `"regions": ["sin1"]` or `"regions": ["bom1"]` (the file has `["bom1"]` today, so Option A needs no change).
 4. Commit it (`git commit -m "Function region <region> for the <Neon|RDS> database" vercel.json`), so the deployed commit and the `APP_BUILD_VERSION` SHA carry the region. Rerun preflight: the row `vercel.json regions = ["<region>"]` must PASS.
