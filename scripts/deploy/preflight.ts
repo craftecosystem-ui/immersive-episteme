@@ -348,7 +348,8 @@ if (args["skip-s3"]) {
 
 async function checkS3(bucket: string, region: string): Promise<void> {
   const { S3Client, HeadBucketCommand } = await import("@aws-sdk/client-s3");
-  const account = media?.MEDIA_S3_ENDPOINT ? undefined : /\| Account ID \| (\d{12}) \|/.exec(readRepo("docs/deploy/aws-resources.md") ?? "")?.[1];
+  const account = media?.MEDIA_S3_ENDPOINT ? undefined : process.env.AWS_ACCOUNT_ID;
+  if (PROD && !account && !media?.MEDIA_S3_ENDPOINT) report.add("s3", "bucket owner", "WARN", "not checked: set AWS_ACCOUNT_ID in the shell to the account the bucket must belong to");
   const prefix = media?.MEDIA_S3_FORCE_PATH_STYLE === "true" ? `/${bucket}` : "";
   const s3 = new S3Client({
     region,
@@ -358,9 +359,9 @@ async function checkS3(bucket: string, region: string): Promise<void> {
   });
   try {
     await s3.send(new HeadBucketCommand({ Bucket: bucket, ...(account && PROD ? { ExpectedBucketOwner: account } : {}) }));
-    report.add("s3", "HeadBucket with app keys", "PASS", `${bucket}${account && PROD ? `, owner ${account}` : ""}`);
+    report.add("s3", "HeadBucket with app keys", "PASS", `${bucket}${account && PROD ? ", owner as expected" : ""}`);
   } catch (e) {
-    report.add("s3", "HeadBucket with app keys", "FAIL", `${errText(e)}${account ? ` (expected owner ${account})` : ""}`);
+    report.add("s3", "HeadBucket with app keys", "FAIL", `${errText(e)}${account && PROD ? " (or the bucket is not in the account of AWS_ACCOUNT_ID)" : ""}`);
   }
   const origin = mediaUploadOrigin(asProduction);
   if (!origin) return;
