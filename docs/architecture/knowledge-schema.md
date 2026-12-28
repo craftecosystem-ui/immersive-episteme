@@ -772,7 +772,7 @@ rejected). Lock the account with `users.disabled_at` instead.
 ## Import mapping: content/FORMAT.md v1
 
 `contentPackageFileSchema` validates one file; `checkCrossFileReferences` checks concept keys
-across all files. `tests/integration/schema-content-format.test.ts` runs both over the curated
+across all files. `tests/content/content-format.test.ts` runs both over the curated
 files in `content/` (read-only).
 
 | FORMAT v1 field | Stored as |
